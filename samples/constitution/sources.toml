@@ -1,0 +1,14 @@
+# Source registry of the constitution sample (see trustpipe's config/sources.toml).
+#
+# prepare.py cuts the articles out of the page fetch.py recorded from law.go.kr and hands
+# each in under the address at which law.go.kr shows that article, so this rule accepts
+# submissions, and only for this statute.
+version = "constitution-sample-1"
+
+[[source]]
+uri_prefix = "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"
+publisher = "Ministry of Government Legislation (법제처)"
+license = "LicenseRef-KR-Copyright-Act-Article-7" # statutes are not protected by copyright
+tier = "primary"
+reason = "the official text of the Constitution of the Republic of Korea, from law.go.kr"
+accepts = ["submission"]
