@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -123,7 +124,7 @@ def test_a_model_is_loaded_as_a_base_or_as_a_run_on_its_base(
     moved = finished_run(
         base_model, tmp_path / "moved", {"base_model": str(base_model), "base_revision": "x"}
     )
-    with pytest.raises(InputError, match=f"was trained on {base_model} at x, which is"):
+    with pytest.raises(InputError, match=re.escape(f"was trained on {base_model} at x, which is")):
         load(None, moved)
 
 
