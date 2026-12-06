@@ -11,6 +11,7 @@ a Python application, and behind a Node gateway.
 | ---------------------------------- | ------------------------------------------------------------- |
 | [`python/client.py`](./python/client.py) | asks a running `trustmodel serve` over HTTP; standard library only |
 | [`python/embed.py`](./python/embed.py)   | answers inside your own Python application, with no HTTP in between |
+| [`python/merge.py`](./python/merge.py)   | folds a run's adapter into its base model, for servers that load no adapters |
 | [`node/gateway.mjs`](./node/gateway.mjs) | a Node gateway in front of the service; no dependencies, Node 18 or later |
 | [`node/server.mjs`](./node/server.mjs)   | starts that gateway                                           |
 
@@ -142,6 +143,7 @@ route; `createGateway` returns a plain `http.Server`.
 | the base model in a directory | add `--base-model /models/qwen-0.5b` | the same; the directory is checked against the SHA-256 the run recorded |
 | generation on a model server | add `--api-url http://vllm:8000/v1 --api-model constitution` | the index directory and the run's `tokenizer/` and `train_manifest.json`; no weights |
 | no lake on the server | add `--index /srv/index` | a copy of `lake/index/snapshot=<id>/embedder=<id>/` |
+| a merged model, without an adapter | `--base-model /srv/merged/constitution` in place of `--run` | the merged directory of `python/merge.py` |
 
 With a model server, the adapter is loaded there. For vLLM:
 
@@ -158,6 +160,21 @@ applies the model's own chat template, which gives the text the model was traine
 made locally. vLLM itself was not run for this repository (it needs a GPU): the requests
 are tested against a stand-in for its API. Check the model's name with
 `curl <api-url>/models`.
+
+A server that loads no adapters, or a tool that converts a model to another format (GGUF
+for llama.cpp and Ollama, ONNX), takes the adapter folded into the weights:
+
+```sh
+uv run python examples/server/python/merge.py runs/constitution /srv/merged/constitution
+uv run trustmodel serve 6bbf519adcf979c9 --index /srv/index --base-model /srv/merged/constitution
+```
+
+The directory is a model of its own, with its tokenizer and a `merged_from.json` that
+names the run, the base model and its commit. Its weights are 32-bit floats, twice the
+size of a base stored in 16-bit floats. The tests check that it gives the outputs of the
+run; converting it to another format was not tried here. With `--run`, questions are asked
+with as many sources as the run was trained with. A merged directory does not carry that
+number: pass `--sources` when it is not four.
 
 A client that streams tokens itself asks `POST /retrieve`: it returns the passages and the
 prompt as `messages`. Send those to the model server with `"stream": true`, and match each

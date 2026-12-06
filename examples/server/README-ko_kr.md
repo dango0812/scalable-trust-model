@@ -11,6 +11,7 @@
 | ---------------------------------- | ------------------------------------------------------------- |
 | [`python/client.py`](./python/client.py) | 실행 중인 `trustmodel serve`에 HTTP로 묻습니다. 표준 라이브러리만 씁니다 |
 | [`python/embed.py`](./python/embed.py)   | HTTP 없이 자신의 Python 애플리케이션 안에서 답합니다          |
+| [`python/merge.py`](./python/merge.py)   | 어댑터를 불러오지 못하는 서버를 위해 run의 어댑터를 베이스 모델에 병합합니다 |
 | [`node/gateway.mjs`](./node/gateway.mjs) | 서비스 앞에 두는 Node 게이트웨이. 의존성이 없고 Node 18 이상이면 됩니다 |
 | [`node/server.mjs`](./node/server.mjs)   | 그 게이트웨이를 시작합니다                                    |
 
@@ -142,6 +143,7 @@ curl -s localhost:3000/ask -d '{"question": "국회의원의 임기는 몇 년�
 | 베이스 모델이 디렉터리에 있음 | `--base-model /models/qwen-0.5b` 추가 | 위와 같음. 디렉터리는 run이 기록한 SHA-256과 대조합니다 |
 | 생성은 모델 서버에서 | `--api-url http://vllm:8000/v1 --api-model constitution` 추가 | 인덱스 디렉터리, run의 `tokenizer/`와 `train_manifest.json`. 가중치는 필요 없습니다 |
 | 서버에 lake가 없음 | `--index /srv/index` 추가 | `lake/index/snapshot=<id>/embedder=<id>/`의 사본 |
+| 어댑터 없이 병합된 모델 | `--run` 대신 `--base-model /srv/merged/constitution` | `python/merge.py`가 만든 병합 디렉터리 |
 
 모델 서버를 쓰면 어댑터는 그쪽에서 불러옵니다. vLLM이라면 다음과 같습니다.
 
@@ -157,6 +159,21 @@ uv run trustmodel serve 6bbf519adcf979c9 --index /srv/index --run /srv/runs/cons
 경로로 trace를 기록하므로, 로컬에서 만든 trace와 비교할 수 있습니다. 이 저장소에서 vLLM 자체를
 실행해 보지는 않았습니다(GPU가 필요합니다). 요청은 그 API를 흉내 낸 테스트 서버로 검증했습니다.
 모델 이름은 `curl <api-url>/models`로 확인하세요.
+
+어댑터를 불러오지 못하는 서버나, 모델을 다른 형식(llama.cpp와 Ollama의 GGUF, ONNX)으로 변환하는
+도구에는 어댑터를 가중치에 병합한 모델을 줍니다.
+
+```sh
+uv run python examples/server/python/merge.py runs/constitution /srv/merged/constitution
+uv run trustmodel serve 6bbf519adcf979c9 --index /srv/index --base-model /srv/merged/constitution
+```
+
+이 디렉터리는 토크나이저까지 갖춘 독립된 모델이며, run과 베이스 모델, 그 커밋을 적은
+`merged_from.json`이 함께 들어갑니다. 가중치는 32비트 부동소수로 저장되므로, 16비트로 저장된
+베이스의 두 배 크기입니다. 병합 모델이 run과 같은 출력을 내는지는 테스트가 확인합니다. 다른
+형식으로 변환하는 것까지는 여기서 해 보지 않았습니다. `--run`으로 서빙하면 run이 학습할 때 본
+것과 같은 수의 출처로 묻습니다. 병합 디렉터리에는 그 수가 들어 있지 않으므로, 4개가 아니라면
+`--sources`를 지정하세요.
 
 토큰을 직접 스트리밍하는 클라이언트는 `POST /retrieve`를 호출합니다. 패시지와 프롬프트(`messages`)를
 돌려주므로, 그것을 `"stream": true`와 함께 모델 서버에 보내고, 답의 `[n]`을 같은 `n`의 패시지와

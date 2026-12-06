@@ -18,6 +18,8 @@ from conftest import Completions, Lake
 from corpus import PRIMARY, QUESTION
 from test_serve import Echo
 
+from trustmodel.cli import main
+from trustmodel.evaluate import load as load_model
 from trustmodel.serve import Answerer
 from trustmodel.service import Service
 
@@ -73,6 +75,55 @@ def test_an_application_answers_in_process(
     assert embed.main([*argv, "--device", "cpu", "--max-new-tokens", "2"]) == 0
     printed = json.loads(capsys.readouterr().out)
     assert (printed["status"], printed["question"]) == (200, QUESTION)
+
+
+def test_a_merged_run_is_a_model_of_its_own_that_answers_as_the_run_does(
+    built_lake: Lake, base_model: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import torch
+
+    merge = example("merge")
+    qa = tmp_path / "qa.jsonl"
+    row = {"question": QUESTION, "answer": "the registry", "source_uri": PRIMARY}
+    row["evidence"] = QUESTION
+    qa.write_text((json.dumps(row) + "\n") * 3, encoding="utf-8")
+    run = tmp_path / "run"
+    train = ["--lake", str(built_lake.root), "train", built_lake.snapshot, "--qa", str(qa)]
+    train += ["--base-model", str(base_model), "--output", str(run), "--sources", "1"]
+    train += ["--steps", "2", "--batch-size", "1", "--grad-accum", "1", "--seq-len", "384"]
+    # A learning rate that moves the tiny model: the merge must carry a visible change.
+    train += ["--lora-r", "4", "--lora-alpha", "8", "--rag-ratio", "1", "--learning-rate", "0.05"]
+    assert main([*train, "--warmup-steps", "1"]) == 0
+    capsys.readouterr()
+
+    merged = tmp_path / "merged"
+    made_from = merge.merge(run, merged)
+    manifest = json.loads((run / "train_manifest.json").read_text(encoding="utf-8"))
+    assert made_from == json.loads((merged / "merged_from.json").read_text(encoding="utf-8"))
+    assert made_from["run"] == manifest
+    assert made_from["base_revision"] == manifest["base_revision"]
+    assert not (merged / "adapter_config.json").exists()
+
+    tuned, tokenizer, _ = load_model(None, run, "cpu")
+    alone, _, context = load_model(str(merged), None, "cpu")
+    base, _, _ = load_model(str(base_model), None, "cpu")
+    assert context["run"] is None
+    ids = torch.tensor([tokenizer.encode(QUESTION)])
+    with torch.no_grad():
+        expected = tuned(input_ids=ids).logits
+        assert torch.allclose(alone(input_ids=ids).logits, expected, atol=1e-4)
+        assert not torch.allclose(base(input_ids=ids).logits, expected, atol=1e-4)
+
+    # From the command line, with the base model in the directory a server keeps it in.
+    again = tmp_path / "again"
+    assert merge.main([str(run), str(again), "--base-model", str(base_model)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report == {
+        "merged": str(again),
+        "base_model": manifest["base_model"],
+        "base_revision": manifest["base_revision"],
+    }
+    assert (again / "tokenizer.json").is_file()
 
 
 def test_a_python_client_asks_the_service(
