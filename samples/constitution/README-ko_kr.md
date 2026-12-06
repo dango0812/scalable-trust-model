@@ -12,7 +12,8 @@
 | `prepare.py`           | 원문을 전문과 제1조~제130조로 나눠 문서 하나씩 만들고, law.go.kr의 조문 URL을 출처로 붙여 gold 스냅샷을 만듭니다 |
 | `sources.toml`         | 출처 레지스트리: 이 법령, 신뢰 등급 `primary`                               |
 | `gold.toml`            | gold 정책과, 파이프라인 기본값과 다르게 둔 이유                             |
-| `questions.jsonl`      | 질문 30개. 각각 답, 조문 URL, 답이 들어 있는 문장(`evidence`)이 있습니다. 답이 evidence 안에, evidence가 조문 안에 있는지 테스트가 확인합니다 |
+| `questions.jsonl`      | 평가용 질문 30개(학습에 쓰지 않음). 각각 답, 조문 URL, 답이 들어 있는 문장(`evidence`)이 있습니다. 답이 evidence 안에, evidence가 조문 안에 있는지 테스트가 확인합니다 |
+| `train.jsonl`          | 학습용 질문 99개. 형식은 같고, 평가용 질문이 다루지 않는 조문 99개에 하나씩입니다. 이것도 테스트가 확인합니다 |
 | `trace.json`           | 아래 `trustmodel ask`의 출력                                                |
 
 헌법을 비롯한 법령은 저작권 보호를 받지 않습니다(저작권법 제7조).
@@ -67,20 +68,33 @@ CPU로는 몇 분, GPU나 맥북(MPS)으로는 1분이 채 걸리지 않습니�
 검색은 이미 제 역할을 하고 있습니다. 베이스 모델은 맞는 패시지를 읽고도 학습된 형식으로 답하지
 못합니다. 출력의 절반은 조문 번호("제12조")나 틀린 숫자("40세"가 아니라 "1세")를 내어 답을
 놓치고, 출처를 인용한 출력은 하나도 없습니다.
-그래서 `trustmodel train`이 필요합니다. RAFT 예제로 번호 붙은 출처만 보고 답하고, 그 출처를
-인용하고, 출처가 없으면 "답 없음"이라고 하도록 학습시킵니다. `trustmodel eval`은 그 효과를 이
-기준선과 비교해 측정합니다. 직접 비교하려면 질문으로 학습한 뒤 `--run`으로 다시 물어보세요.
+
+`trace.json`의 출처 URI는 파이프라인이 저장한 그대로 퍼센트 인코딩되어 있습니다. 모델이 읽는
+프롬프트에는 위 예시처럼 디코딩된 주소가 들어가서, 제70조의 주소가 78토큰이 아니라 22토큰입니다.
+
+## 학습하고 비교하기
+
+이 차이를 메우는 것이 `trustmodel train`입니다. RAFT 예제로 번호 붙은 출처만 보고 답하고, 그
+출처를 인용하고, 출처가 없으면 "답 없음"이라고 하도록 학습시킵니다. `train.jsonl`에는 학습용 질문
+99개가 있고, 모두 `questions.jsonl`의 질문이 다루지 않는 조문에 관한 것입니다. 그래서 30개는
+학습에 쓰이지 않은 채로 남고, 모델은 답하는 법을 배운 적 없는 조문으로 평가받습니다.
 
 ```sh
 uv run trustpipe --lake lake tokens 6bbf519adcf979c9 --eos '<|endoftext|>' \
   --tokenizer "$(uv run hf download Qwen/Qwen2.5-0.5B-Instruct tokenizer.json --quiet)"
 uv run trustmodel --lake lake train 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --output runs/constitution --qa samples/constitution/questions.jsonl
+  --output runs/constitution --qa samples/constitution/train.jsonl
+
+# 학습한 실행과 베이스 모델을 같은 질문으로 평가합니다.
+uv run trustmodel --lake lake eval 6bbf519adcf979c9 --run runs/constitution \
+  --qa samples/constitution/questions.jsonl --output eval-tuned.json
+uv run trustmodel --lake lake eval 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
+  --qa samples/constitution/questions.jsonl --output eval-base.json
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 --run runs/constitution \
   --questions samples/constitution/questions.jsonl --output trace-tuned.json
 ```
 
-질문 30개는 형식을 보여주기에는 충분하지만, 일반화하는 모델을 학습시키기에는 부족합니다. 그러려면
-GPU와 더 큰 질문 세트가 필요합니다. `trace.json`의 출처 URI는 파이프라인이 저장한 그대로
-퍼센트 인코딩되어 있습니다. 모델이 읽는 프롬프트에는 위 예시처럼 디코딩된 주소가 들어가서,
-제70조의 주소가 78토큰이 아니라 22토큰입니다.
+기본 설정(16행짜리 step 1,000번, 행마다 최대 2,048토큰)은 GPU에 맞춰져 있습니다. CPU에서는
+`--steps`, `--batch-size`, `--seq-len`을 낮추세요. 질문 100개는 답의 형식을 가르치기에는 충분하지만,
+모델이 헌법을 알게 만들지는 못하고 모델을 평가하기에도 부족합니다. 그러려면 더 큰 질문 세트가
+필요합니다.
