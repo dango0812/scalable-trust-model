@@ -42,8 +42,9 @@ index is searched in a separate one.
 
 ## What the trace shows
 
-`trace.json` was made with `Qwen/Qwen2.5-0.5B-Instruct` and no fine-tuning, on a MacBook (MPS),
-in 32 seconds. Every question has three stages:
+`trace.json` was made with `Qwen/Qwen2.5-0.5B-Instruct` and no fine-tuning, on a laptop CPU.
+That takes a few minutes; a GPU or a MacBook (MPS) takes well under one. Every question has
+three stages:
 
 ```text
 대통령의 임기는 몇 년인가요?
@@ -53,8 +54,8 @@ in 32 seconds. Every question has three stages:
 │   [3] …/대한민국헌법/제98조   primary  cosine 0.834  bm25 10.0   (감사원장의 임기는 4년)
 │   [4] …/대한민국헌법/제105조  primary  cosine 0.841  bm25  8.5   (대법원장의 임기는 6년)
 ├─ generation: Qwen2.5-0.5B-Instruct, the four passages and the question
-│   output: "제70조"
-└─ answer: no citation; expected "5년" from 제70조: retrieved ✓, cited ✗, answered ✗
+│   output: "5년"
+└─ answer: no citation; expected "5년" from 제70조: retrieved ✓, cited ✗, answered ✓
 ```
 
 Over all 30 questions:
@@ -62,12 +63,12 @@ Over all 30 questions:
 | Stage      | Result                                                                  |
 | ---------- | ----------------------------------------------------------------------- |
 | retrieval  | the article that holds the answer ranked first for 30 of 30             |
-| generation | the expected answer in the output for 12 of 30, mostly by copying a passage |
+| generation | the expected answer in the output for 15 of 30, often by copying a passage  |
 | citation   | 0 of 30 outputs cite a passage as `[n]`; 0 say the sources do not hold the answer |
 
 So retrieval already does its part. The base model reads the right passage but does not
-answer in the trained format. It returns article numbers ("제70조"), wrong numbers ("1세"
-for "40세") and no citations. That is what `trustmodel train` is for: RAFT examples teach it
+answer in the trained format. Half of its outputs miss the answer, with article numbers
+("제12조") or wrong numbers ("1세" for "40세"), and none cites a source. That is what `trustmodel train` is for: RAFT examples teach it
 to answer from the numbered sources, cite them and abstain without them. `trustmodel eval`
 measures that against this baseline. To compare, train on the questions and ask again with
 `--run`:
@@ -83,4 +84,5 @@ uv run trustmodel --lake lake ask 6bbf519adcf979c9 --run runs/constitution \
 
 Thirty questions are enough to show the format, not to train a model that generalizes; use
 a GPU and a larger question set for that. Source URIs in `trace.json` are percent-encoded,
-as the pipeline stores them; the tree above shows them decoded.
+as the pipeline stores them. The prompt the model reads shows them decoded, like the tree
+above: the address of article 70 is 22 tokens instead of 78.
