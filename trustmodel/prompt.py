@@ -7,13 +7,17 @@ them as [n], and a fixed sentence for "the sources do not answer this".
 
 The prompt goes through the tokenizer's chat template when the base model has one
 (instruction-tuned models), so the model sees its native turn markers; base models without
-a template get a plain "### System / ### User / ### Assistant" layout.
+a template get a plain "### System / ### User / ### Assistant" layout. ``messages`` is the
+conversation the template is applied to: a server that generates through a chat-completions
+API sends exactly these messages, and the model reads the prompt it was trained on.
 """
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
+from urllib.parse import quote
 
 SYSTEM = (
     "Answer the question using only the numbered sources. Cite every source you use as [n]. "
@@ -23,6 +27,9 @@ NO_ANSWER_EN = "The sources do not contain the answer."
 NO_ANSWER_KO = "제공된 출처에서 답을 찾을 수 없습니다."
 _HANGUL = re.compile("[가-힣]")
 _CITATION = re.compile(r"\[(\d{1,3})\]")
+_ESCAPES = re.compile(r"(?:%[0-9A-Fa-f]{2})+")
+
+Message = dict[str, str]  # {"role": ..., "content": ...}
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,9 +50,35 @@ def no_answer(question: str) -> str:
     return NO_ANSWER_KO if _HANGUL.search(question) else NO_ANSWER_EN
 
 
+def readable(uri: str) -> str:
+    """A source URI as the prompt shows it: escaped letters and digits decoded.
+
+    The pipeline stores URIs in ASCII, so https://www.law.go.kr/법령 is kept as
+    https://www.law.go.kr/%EB%B2%95%EB%A0%B9. Shown like that, an address costs a model
+    three to four times the tokens and tells it nothing. Runs of escapes that are UTF-8 are
+    decoded where they spell letters, marks and digits outside ASCII. Everything else stays
+    escaped (a space, a line break, a bracket, a control character), so a URI can never add
+    a line or a source number to the prompt.
+    """
+
+    def decode(match: re.Match[str]) -> str:
+        try:
+            decoded = bytes.fromhex(match[0].replace("%", "")).decode("utf-8")
+        except UnicodeDecodeError:
+            return match[0]
+        return "".join(
+            char
+            if not char.isascii() and unicodedata.category(char)[0] in "LMN"
+            else quote(char, safe="")
+            for char in decoded
+        )
+
+    return _ESCAPES.sub(decode, uri)
+
+
 def user_message(question: str, sources: Sequence[Source]) -> str:
     blocks = [
-        f"[{n}] {source.source_uri} (tier: {source.tier})\n{source.text}"
+        f"[{n}] {readable(source.source_uri)} (tier: {source.tier})\n{source.text}"
         for n, source in enumerate(sources, start=1)
     ]
     listing = "\n\n".join(blocks) if blocks else "(no sources)"
@@ -54,18 +87,51 @@ def user_message(question: str, sources: Sequence[Source]) -> str:
     )
 
 
-def render(tokenizer: ChatTokenizer, question: str, sources: Sequence[Source]) -> str:
-    """The full prompt text, ending where the model's answer begins."""
-    messages = [
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": user_message(question, sources)},
-    ]
-    if tokenizer.chat_template:
+def _conversation(
+    tokenizer: ChatTokenizer, question: str, sources: Sequence[Source]
+) -> tuple[list[Message], str]:
+    """The messages of the prompt and their text under the tokenizer's chat template."""
+    from jinja2 import TemplateError
+
+    system = {"role": "system", "content": SYSTEM}
+    user = {"role": "user", "content": user_message(question, sources)}
+
+    def apply(conversation: list[Message]) -> str:
         rendered = tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
+            conversation, tokenize=False, add_generation_prompt=True
         )
         return str(rendered)
-    return f"### System\n{SYSTEM}\n\n### User\n{messages[1]['content']}\n\n### Assistant\n"
+
+    try:
+        return [system, user], apply([system, user])
+    except TemplateError:
+        # The template takes no system message (Gemma 2, Mistral v0.2): the instruction
+        # opens the user's message instead.
+        merged = [{"role": "user", "content": f"{SYSTEM}\n\n{user['content']}"}]
+        return merged, apply(merged)
+
+
+def messages(
+    tokenizer: ChatTokenizer, question: str, sources: Sequence[Source]
+) -> list[Message] | None:
+    """The conversation of the prompt, as the model's chat template takes it.
+
+    A chat-completions server applies the same template to these messages and ends up with
+    the text of ``render``. A template that refuses a system message gets the instruction
+    at the top of the user's message. None for a model without a chat template: it has no
+    conversation, and a server is sent the text of ``render`` as a plain completion.
+    """
+    if not tokenizer.chat_template:
+        return None
+    return _conversation(tokenizer, question, sources)[0]
+
+
+def render(tokenizer: ChatTokenizer, question: str, sources: Sequence[Source]) -> str:
+    """The full prompt text, ending where the model's answer begins."""
+    if tokenizer.chat_template:
+        return _conversation(tokenizer, question, sources)[1]
+    user = user_message(question, sources)
+    return f"### System\n{SYSTEM}\n\n### User\n{user}\n\n### Assistant\n"
 
 
 def prompt_ids(tokenizer: Any, question: str, sources: Sequence[Source]) -> list[int]:
