@@ -89,6 +89,9 @@ uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --base-model /
 디렉터리에 실행이 기록해 둔 파일이 SHA-256까지 같게 들어 있을 때만 받아들이므로, 어댑터가 다른
 가중치 위에 얹히는 일은 없습니다.
 
+`eval`, `ask`, `serve`는 모두 실행이 학습할 때 본 것과 같은 수의 출처(`train`의 `--sources`)로
+묻습니다. 베이스 모델만 쓸 때는 4개입니다. 다른 수로 물으려면 `--sources`를 지정합니다.
+
 검색은 faiss를, 학습은 PyTorch를 씁니다. macOS에서는 둘이 한 프로세스에 있을 수 없어서, 인덱스
 검색은 별도 프로세스에서 하고 질의 임베딩은 그 전에 이 프로세스에서 미리 합니다.
 

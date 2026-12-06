@@ -56,6 +56,10 @@ _SETTINGS: tuple[tuple[str, type[int] | type[float], str], ...] = (
 )
 
 
+DEFAULT_SOURCES = 4
+_AS_TRAINED = f" (default: as many as --run was trained with, else {DEFAULT_SOURCES})"
+
+
 def _model_arguments(command: argparse.ArgumentParser) -> None:
     """The model of eval and ask: a training run, a base model alone, or both."""
     command.add_argument("--run", type=Path, help="a finished `trustmodel train` run directory")
@@ -84,7 +88,7 @@ def _answering_arguments(command: argparse.ArgumentParser) -> None:
     command.add_argument(
         "--index", type=Path, help="retrieval index directory (default: the snapshot's own)"
     )
-    command.add_argument("--sources", type=int, default=4, help="passages given to the model")
+    command.add_argument("--sources", type=int, help=f"passages given to the model{_AS_TRAINED}")
     command.add_argument(
         "--min-tier",
         choices=[tier.value for tier in TrustTier],
@@ -112,9 +116,28 @@ def _model(args: argparse.Namespace) -> Model:
     return served(args.api_url, args.api_model, args.base_model, args.run, api_key=key)
 
 
+def _sources(args: argparse.Namespace) -> int:
+    """How many passages a question is asked with: as told, else as the run was trained.
+
+    A run saw a fixed number of numbered sources in every training example. Asked with
+    another number by an oversight it still answers, only not as it was trained to, so
+    ``--sources`` left out means the number in the run's manifest. A base model alone, and
+    a run trained on text without questions, have no number of their own and get four.
+    """
+    if args.sources is not None:
+        return int(args.sources)
+    manifest = None if args.run is None else args.run / "train_manifest.json"
+    if manifest is not None and manifest.is_file():
+        trained = json.loads(manifest.read_text(encoding="utf-8"))["data"]["qa"]
+        if trained is not None:
+            return int(trained["sources"])
+    return DEFAULT_SOURCES
+
+
 def _check_settings(args: argparse.Namespace) -> None:
-    if args.sources < 1 or args.max_new_tokens < 1:
+    if (args.sources is not None and args.sources < 1) or args.max_new_tokens < 1:
         raise InputError("--sources and --max-new-tokens must be at least 1")
+    args.sources = _sources(args)
 
 
 def _answerer(args: argparse.Namespace) -> Answerer:
@@ -152,7 +175,9 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--index", type=Path, help="retrieval index directory (default: the snapshot's own)"
     )
-    run.add_argument("--sources", type=int, default=4, help="sources shown per question")
+    run.add_argument(
+        "--sources", type=int, default=DEFAULT_SOURCES, help="sources shown per question"
+    )
     run.add_argument(
         "--oracle-rate", type=float, default=0.8, help="share of questions shown their source"
     )
@@ -176,7 +201,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--index", type=Path, help="retrieval index directory (default: the snapshot's own)"
     )
-    check.add_argument("--sources", type=int, default=4, help="sources shown per question")
+    check.add_argument("--sources", type=int, help=f"sources shown per question{_AS_TRAINED}")
     check.add_argument("--seed", type=int, default=0, help="seed of the oracle's position")
     check.add_argument("--max-new-tokens", type=int, default=64, help="longest answer")
     check.add_argument("--device", help="cuda, cpu, mps, ... (default: cuda when available)")
@@ -280,6 +305,7 @@ def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
     _require_model(args)
     if args.max_new_tokens < 1 or args.seed < 0:
         raise InputError("--max-new-tokens must be at least 1 and --seed at least 0")
+    args.sources = _sources(args)
     draws = [
         answering_examples(
             args.lake,

@@ -102,6 +102,47 @@ def test_train_on_one_kind_of_data(
     assert manifest["data"]["tokens"] is None
 
 
+def test_a_run_is_asked_with_as_many_sources_as_it_was_trained_with(
+    built_lake: Lake,
+    base_model: Path,
+    qa: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    lake = ["--lake", str(built_lake.root)]
+    train = [*lake, "train", built_lake.snapshot, "--base-model", str(base_model), *SMALL]
+    answering, knowledge = tmp_path / "answering", tmp_path / "knowledge"
+    run(capsys, *train, "--output", str(answering), "--qa", str(qa), "--rag-ratio", "1")
+    run(capsys, *train, "--output", str(knowledge))
+    questions = tmp_path / "questions.jsonl"
+    questions.write_text(json.dumps({"question": QUESTION}), encoding="utf-8")
+    trace = tmp_path / "trace.json"
+    ask = [*lake, "ask", built_lake.snapshot, "--questions", str(questions)]
+    ask += ["--output", str(trace), "--max-new-tokens", "2", "--device", "cpu"]
+
+    def asked(*model: str) -> tuple[int, int]:
+        """The number of sources a trace says it used, and the passages it shows."""
+        run(capsys, *ask, *model)
+        document = json.loads(trace.read_text(encoding="utf-8"))
+        shown = len(document["questions"][0]["retrieval"]["passages"])
+        return document["settings"]["sources"], shown
+
+    # SMALL trains with one source a question: the run is asked with one, unless told.
+    assert asked("--run", str(answering)) == (1, 1)
+    assert asked("--run", str(answering), "--sources", "2") == (2, 2)
+    # A base model alone, and a run trained on text without questions, are asked with four.
+    assert asked("--base-model", str(base_model))[0] == 4
+    assert asked("--run", str(knowledge))[0] == 4
+    # A scored run is shown as many as well.
+    report = tmp_path / "eval.json"
+    scored = [*lake, "eval", built_lake.snapshot, "--run", str(answering), "--qa", str(qa)]
+    run(capsys, *scored, "--output", str(report), "--max-new-tokens", "2", "--device", "cpu")
+    assert json.loads(report.read_text(encoding="utf-8"))["settings"]["sources"] == 1
+    # A directory that holds no run is refused as before, whatever number it would get.
+    nothing = refused(capsys, *ask, "--run", str(tmp_path / "nothing"))
+    assert "holds no finished training run" in nothing
+
+
 def test_a_run_outlives_a_commit_to_its_base_model(
     built_lake: Lake, hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

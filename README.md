@@ -93,6 +93,10 @@ uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --base-model /
 The directory is accepted when it holds the files the run recorded, compared by SHA-256, so
 an adapter is never applied to other weights.
 
+A run is asked with as many sources as it was trained with (`--sources` of `train`), by
+`eval`, `ask` and `serve` alike; a base model alone is asked with four. `--sources` sets
+another number.
+
 Retrieval loads faiss and training PyTorch. On macOS the two cannot share a process, so the
 index is searched in a separate process, and queries are embedded beforehand in this one.
 
