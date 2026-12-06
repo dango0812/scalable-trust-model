@@ -115,6 +115,45 @@ def base_model(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return make_tiny_model(tmp_path_factory.mktemp("base"))
 
 
+@dataclass(frozen=True, slots=True)
+class Hub:
+    """A Hugging Face cache on disk: the tiny model as ``name``, with two commits."""
+
+    name: str
+    first: str
+    second: str
+    cache: Path
+
+    def snapshot(self, commit: str) -> Path:
+        return self.cache / "models--org--tiny" / "snapshots" / commit
+
+    def release(self, commit: str) -> None:
+        """Make a commit the latest one of the model's repository."""
+        ref = self.cache / "models--org--tiny" / "refs" / "main"
+        ref.parent.mkdir(exist_ok=True)
+        ref.write_text(commit, encoding="utf-8")
+
+
+@pytest.fixture
+def hub(tmp_path: Path, base_model: Path, monkeypatch: pytest.MonkeyPatch) -> Hub:
+    """The tiny model as the Hub serves it, at the first of its two commits, read offline.
+
+    The second commit only adds a README: what the repository of a real model gets all the
+    time, with its weights untouched.
+    """
+    from huggingface_hub import constants
+
+    made = Hub("org/tiny", "a" * 40, "b" * 40, tmp_path / "hub")
+    for commit in (made.first, made.second):
+        shutil.copytree(base_model, made.snapshot(commit))
+    readme = made.snapshot(made.second) / "README.md"
+    readme.write_text("A corrected model card.\n", encoding="utf-8")
+    made.release(made.first)
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(made.cache))
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
+    return made
+
+
 @pytest.fixture(scope="session")
 def built_lake(
     tmp_path_factory: pytest.TempPathFactory, base_model: Path, retrieval: Retrieval
