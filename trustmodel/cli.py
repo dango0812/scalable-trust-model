@@ -1,7 +1,8 @@
 """Command line entry point: ``trustmodel <command> ...``.
 
 Like the pipeline's ``trustpipe``, every command prints one JSON line describing the run,
-so runs can be compared and collected as metrics. Errors a user can fix (a snapshot that
+so runs can be compared and collected as metrics. ``serve`` prints one when it starts to
+listen and one when it stops. Errors a user can fix (a snapshot that
 is not in the lake, token files that were not made, a setting out of range, a file that
 cannot be read, a loss that diverged) are printed as one line naming the fix, with exit
 status 2; any other error is a fault and keeps its traceback.
@@ -15,7 +16,10 @@ import argparse
 import dataclasses
 import io
 import json
+import os
+import signal
 import sys
+import threading
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -26,9 +30,10 @@ from trustpipe.lake.schema import TrustTier
 from trustmodel import ask, evaluate
 from trustmodel.errors import InputError
 from trustmodel.lora import TrainConfig, base_tokenizer_file, resumed_revision, train
-from trustmodel.prompt import prompt_ids
 from trustmodel.raft import answering_examples
-from trustmodel.search import search
+from trustmodel.search import open_manifest
+from trustmodel.serve import Answerer, LocalModel, Model, served
+from trustmodel.service import Service
 from trustmodel.snapshot import open_tokens
 
 _DEFAULTS = {field.name: field.default for field in dataclasses.fields(TrainConfig)}
@@ -64,6 +69,66 @@ def _model_arguments(command: argparse.ArgumentParser) -> None:
 def _require_model(args: argparse.Namespace) -> None:
     if args.run is None and args.base_model is None:
         raise InputError("name the model with --run, --base-model or both")
+
+
+def _answering_arguments(command: argparse.ArgumentParser) -> None:
+    """What ask and serve share: the model, where it generates, and how it is asked."""
+    _model_arguments(command)
+    command.add_argument(
+        "--api-url",
+        help="generate with an OpenAI-compatible server (vLLM, TGI, llama.cpp, Ollama) at "
+        "this address, such as http://localhost:8000/v1, instead of loading the model here; "
+        "its key is read from the environment variable TRUSTMODEL_API_KEY",
+    )
+    command.add_argument("--api-model", help="the name that server knows the model by")
+    command.add_argument(
+        "--index", type=Path, help="retrieval index directory (default: the snapshot's own)"
+    )
+    command.add_argument("--sources", type=int, default=4, help="passages given to the model")
+    command.add_argument(
+        "--min-tier",
+        choices=[tier.value for tier in TrustTier],
+        help="answer only from sources trusted at least this much",
+    )
+    command.add_argument(
+        "--min-cosine",
+        type=float,
+        help="drop passages less similar to the question than this; with none left, the "
+        "answer is the no-answer sentence and the model is not asked",
+    )
+    command.add_argument("--max-new-tokens", type=int, default=96, help="longest answer")
+    command.add_argument("--device", help="cuda, cpu, mps, ... (default: cuda when available)")
+
+
+def _model(args: argparse.Namespace) -> Model:
+    _require_model(args)
+    if args.api_url is None:
+        if args.api_model is not None:
+            raise InputError("--api-model is only read with --api-url")
+        return LocalModel(args.base_model, args.run, args.device)
+    if args.api_model is None:
+        raise InputError("--api-url needs --api-model, the name the server knows the model by")
+    key = os.environ.get("TRUSTMODEL_API_KEY") or None
+    return served(args.api_url, args.api_model, args.base_model, args.run, api_key=key)
+
+
+def _check_settings(args: argparse.Namespace) -> None:
+    if args.sources < 1 or args.max_new_tokens < 1:
+        raise InputError("--sources and --max-new-tokens must be at least 1")
+
+
+def _answerer(args: argparse.Namespace) -> Answerer:
+    # The lake is checked first: it is a moment's work, and loading a model is not.
+    directory, _ = open_manifest(args.lake, args.snapshot, args.index)
+    return Answerer(
+        directory,
+        _model(args),
+        snapshot=args.snapshot,
+        sources=args.sources,
+        min_tier=args.min_tier,
+        min_cosine=args.min_cosine,
+        max_new_tokens=args.max_new_tokens,
+    )
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -124,7 +189,6 @@ def _parser() -> argparse.ArgumentParser:
         "the passages with their source, trust tier and scores, the output, its citations.",
     )
     query.add_argument("snapshot", help="gold snapshot id (printed by `trustpipe gold`)")
-    _model_arguments(query)
     query.add_argument(
         "--questions",
         type=Path,
@@ -132,17 +196,23 @@ def _parser() -> argparse.ArgumentParser:
         help="JSON Lines with a question each (answer and source_uri optional)",
     )
     query.add_argument("--output", type=Path, required=True, help="trace file (JSON)")
-    query.add_argument(
-        "--index", type=Path, help="retrieval index directory (default: the snapshot's own)"
+    _answering_arguments(query)
+
+    service = commands.add_parser(
+        "serve",
+        help="answer questions over HTTP, with the index and the model kept open",
+        description="Listen for questions and answer each as `ask` does: GET /health, "
+        "POST /answer and POST /retrieve, all JSON (see trustmodel/service.py). With "
+        "--index the lake is not read: an index directory is all a server needs of it. "
+        "Requests need the bearer token in the environment variable TRUSTMODEL_TOKEN, "
+        "when it is set.",
     )
-    query.add_argument("--sources", type=int, default=4, help="passages given to the model")
-    query.add_argument(
-        "--min-tier",
-        choices=[tier.value for tier in TrustTier],
-        help="answer only from sources trusted at least this much",
+    service.add_argument("snapshot", help="gold snapshot id (printed by `trustpipe gold`)")
+    service.add_argument(
+        "--host", default="127.0.0.1", help="address to listen on (default: this machine only)"
     )
-    query.add_argument("--max-new-tokens", type=int, default=96, help="longest answer")
-    query.add_argument("--device", help="cuda, cpu, mps, ... (default: cuda when available)")
+    service.add_argument("--port", type=int, default=8000, help="port to listen on (0: any free)")
+    _answering_arguments(service)
     return parser
 
 
@@ -252,61 +322,70 @@ def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _ask(args: argparse.Namespace) -> dict[str, Any]:
-    _require_model(args)
-    if args.sources < 1 or args.max_new_tokens < 1:
-        raise InputError("--sources and --max-new-tokens must be at least 1")
+    _check_settings(args)
     text = args.questions.read_text(encoding="utf-8")
     questions = ask.parse_questions(text, args.questions.name)
     if not questions:
         raise InputError(f"{args.questions.name} holds no questions")
-    manifest, found = search(
-        args.lake,
-        args.snapshot,
-        [q.question for q in questions],
-        index=args.index,
-        k=args.sources,
-        min_tier=args.min_tier,
-    )
-    model, tokenizer, context = evaluate.load(args.base_model, args.run, args.device)
-    drawn = [
-        evaluate.Case(q.question, ask.sources(passages), None, "")
-        for q, passages in zip(questions, found, strict=True)
-    ]
-    outputs = evaluate.generate(model, tokenizer, drawn, max_new_tokens=args.max_new_tokens)
-    records = [
-        ask.trace(q, passages, len(prompt_ids(tokenizer, case.question, case.sources)), output)
-        for q, passages, case, output in zip(questions, found, drawn, outputs, strict=True)
-    ]
+    with _answerer(args) as answerer:
+        # Every question is embedded in one batch, then answered in turn.
+        found = answerer.retrieve([q.question for q in questions])
+        records = [
+            answerer.complete(q, passages) for q, passages in zip(questions, found, strict=True)
+        ]
+        head = answerer.describe()
     counts = ask.summary(records)
-    document = {
-        "format": ask.TRACE_FORMAT,
-        "snapshot": args.snapshot,
-        "index": {"index_id": manifest["index_id"], "embedder": manifest["embedder"]},
-        "model": context,
-        "settings": {
-            "sources": args.sources,
-            "min_tier": args.min_tier,
-            "max_new_tokens": args.max_new_tokens,
-        },
-        "summary": counts,
-        "questions": records,
-    }
+    document = {**head, "summary": counts, "questions": records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
     args.output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "command": "ask",
         "snapshot": args.snapshot,
-        **context,
+        **head["model"],
         **counts,
         "trace": str(args.output),
     }
+
+
+def _serve(args: argparse.Namespace) -> dict[str, Any]:
+    _check_settings(args)
+    token = os.environ.get("TRUSTMODEL_TOKEN") or None
+    with _answerer(args) as answerer:
+        service = Service(answerer, args.host, args.port, token=token, log=sys.stderr)
+        try:
+            # The line a supervisor waits for: the service is listening.
+            started = {"command": "serve", "url": service.url, **answerer.describe()}
+            print(json.dumps(started, ensure_ascii=False), flush=True)
+            _until_stopped(service)
+        finally:
+            service.close()
+    return {"command": "serve", "snapshot": args.snapshot, "requests": service.requests}
+
+
+def _until_stopped(service: Service) -> None:
+    """Serve until the process is interrupted (Ctrl+C) or asked to end (SIGTERM)."""
+
+    def stop(number: int, frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    # Only the main thread of a process receives signals, and only it may ask for them.
+    main_thread = threading.current_thread() is threading.main_thread()
+    before = signal.signal(signal.SIGTERM, stop) if main_thread else None
+    try:
+        service.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if main_thread:
+            signal.signal(signal.SIGTERM, before)
 
 
 COMMANDS: dict[str, Callable[[argparse.Namespace], dict[str, Any]]] = {
     "train": _train,
     "eval": _evaluate,
     "ask": _ask,
+    "serve": _serve,
 }
 
 
