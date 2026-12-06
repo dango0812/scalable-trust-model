@@ -13,11 +13,9 @@ from hypothesis import strategies as st
 from safetensors.torch import load_file
 from trustpipe.gold.tokens import TokenWindows
 
+from trustmodel import lora
 from trustmodel.errors import InputError
-from trustmodel.prompt import NO_ANSWER_EN, Source
-from trustmodel.snapshot import open_tokens
-from trustmodel.train import lora
-from trustmodel.train.lora import (
+from trustmodel.lora import (
     IGNORE,
     TrainConfig,
     _Batches,
@@ -27,7 +25,9 @@ from trustmodel.train.lora import (
     encode_example,
     train,
 )
-from trustmodel.train.raft import RagExample
+from trustmodel.prompt import NO_ANSWER_EN, Source
+from trustmodel.raft import RagExample
+from trustmodel.snapshot import open_tokens
 
 SEQ = 384  # one retrieved passage and its question fit; two do not
 PASSAGE = Source(PAGES[0][1][:1100], PRIMARY, "primary")

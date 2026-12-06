@@ -14,14 +14,14 @@ from tokenizers import Tokenizer, models, pre_tokenizers, trainers
 
 from trustmodel.errors import InputError
 from trustmodel.prompt import NO_ANSWER_EN, NO_ANSWER_KO, Source
-from trustmodel.snapshot import SnapshotError
-from trustmodel.train.raft import (
+from trustmodel.raft import (
     QAPair,
     RagExample,
     answering_examples,
     parse_qa,
     rag_examples,
 )
+from trustmodel.snapshot import SnapshotError
 
 OTHER = "https://other.example.org/"
 SEPARATOR = chr(0x2028)  # a line separator that JSON leaves unescaped in strings

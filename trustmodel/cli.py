@@ -19,11 +19,11 @@ from trustpipe.lake.schema import TrustTier
 
 from trustmodel import ask, evaluate
 from trustmodel.errors import InputError
+from trustmodel.lora import TrainConfig, base_tokenizer_file, train
 from trustmodel.prompt import prompt_ids
+from trustmodel.raft import answering_examples
 from trustmodel.search import search
 from trustmodel.snapshot import open_tokens
-from trustmodel.train.lora import TrainConfig, base_tokenizer_file, train
-from trustmodel.train.raft import answering_examples
 
 _DEFAULTS = {field.name: field.default for field in dataclasses.fields(TrainConfig)}
 # TrainConfig settings with a flag each: (name, type, help).

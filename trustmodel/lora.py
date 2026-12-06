@@ -54,7 +54,7 @@ from trustpipe.gold.tokens import TokenWindows
 
 from trustmodel.errors import InputError
 from trustmodel.prompt import prompt_ids
-from trustmodel.train.raft import RagExample
+from trustmodel.raft import RagExample
 
 IGNORE = -100
 MANIFEST_FORMAT = "trustmodel.training/1"
