@@ -5,7 +5,43 @@ description = "Fine-tuning and evaluation of models on scalable-trust-pipeline d
 readme = "README.md"
 authors = [{ name = "dango0812" }]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "scalable-trust-pipeline",
+]
+
+# Training needs PyTorch. Pick exactly one build:
+#   uv sync --extra cpu   laptops and CI (no CUDA)
+#   uv sync --extra gpu   GPU servers (CUDA 13.2 wheels)
+[project.optional-dependencies]
+cpu = ["peft>=0.22.0", "safetensors>=0.8.0", "torch>=2.15.0", "transformers>=5.24.0"]
+gpu = ["peft>=0.22.0", "safetensors>=0.8.0", "torch>=2.15.0", "transformers>=5.24.0"]
+
+[project.scripts]
+trustmodel = "trustmodel.cli:main"
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
+
+[tool.uv.sources]
+# The pipeline owns the lake formats (gold snapshots, token files, retrieval indexes), so
+# its own readers are used instead of copies. Pinned to a commit; move it to pick up a
+# format change, and the lockfile records exactly which pipeline the models were built on.
+scalable-trust-pipeline = { git = "https://github.com/dango0812/scalable-trust-pipeline", rev = "b7e7b1551e05f4b926a43060d2c575499f5594e2" }
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "gpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
@@ -40,7 +76,13 @@ select = [
 strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
-files = ["src", "tests", "scripts"]
+files = ["src", "tests", "scripts", "samples"]
+
+# The pipeline ships no py.typed marker yet; read its annotated source instead of treating
+# every name imported from it as Any.
+[[tool.mypy.overrides]]
+module = ["trustpipe", "trustpipe.*"]
+follow_untyped_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -51,6 +93,8 @@ filterwarnings = ["error"] # a warning is a failure: deprecations are fixed, not
 [tool.coverage.run]
 source = ["trustmodel"]
 branch = true
+# Retrieval runs in spawned processes (trustmodel/index.py); measure the code they run too.
+concurrency = ["multiprocessing", "thread"]
 
 [tool.coverage.report]
 # Every line and branch of the package is exercised by a test; CI fails below that.

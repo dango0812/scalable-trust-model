@@ -1,0 +1,18 @@
+# Gold policy of the constitution sample. Keys left out take the pipeline's defaults
+# (trustpipe's config/gold.toml lists them all).
+version = "constitution-sample-1"
+
+# Only the official text is trained on.
+min_tier = "primary"
+
+[quality]
+# An article is one sentence or a few; the Gopher rules' 50-word minimum is meant for web
+# pages, where short texts are mostly boilerplate.
+min_words = 3
+# The repetition rules catch pages that repeat themselves. Statute language repeats by
+# design: in an article of twenty words a set phrase ("법률이 정하는 바에 의하여") is a large
+# share by itself, and parallel paragraphs repeat whole clauses (article 98: "그 임기는
+# 4년으로 하며, 1차에 한하여 중임할 수 있다" for the chair and for the members). With them
+# on, 84 of the 131 articles failed; this policy admits only the official text, so they are off.
+top_ngrams = []
+dup_ngrams = []

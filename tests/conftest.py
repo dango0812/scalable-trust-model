@@ -1,0 +1,150 @@
+"""Shared fixtures: a tiny base model, and a lake the pipeline itself built from it.
+
+Building the lake runs the real pipeline (land, refine, gold, retrieval index, token files
+for the tiny model's tokenizer) once per session, so every test reads files in the exact
+formats a training run reads. Tests that change the lake work on a copy.
+
+This process runs PyTorch and must never load faiss (see trustmodel/index.py): work that
+needs faiss goes to the ``retrieval`` process, and every test checks that it did.
+"""
+
+import multiprocessing
+import shutil
+import sys
+from collections.abc import Callable, Iterator
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+import pytest
+from corpus import AT, PAGES, REGISTRY_TOML
+from hypothesis import settings
+from isolation import build_hashing_index
+from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+from trustpipe.bronze.ingest import land
+from trustpipe.gold.policy import GoldPolicy
+from trustpipe.gold.stages import build_gold
+from trustpipe.gold.tokens import tokenize_snapshot
+from trustpipe.lake.schema import Acquisition, RawCapture
+from trustpipe.silver.refine import refine_all
+from trustpipe.trust.registry import load_registry
+
+from trustmodel.prompt import NO_ANSWER_EN, NO_ANSWER_KO, SYSTEM, Source, user_message
+
+# Property tests run the same examples on every machine and in CI, and leave no example
+# database behind in the working tree.
+settings.register_profile("repo", derandomize=True, database=None, deadline=None)
+settings.load_profile("repo")
+
+EOS = "</s>"
+
+
+class Retrieval(Protocol):
+    def __call__[T](self, function: Callable[..., T], *args: Any) -> T: ...
+
+
+@pytest.fixture(autouse=True)
+def _faiss_stays_out_of_the_training_process() -> Iterator[None]:
+    yield
+    assert "faiss" not in sys.modules, "faiss was loaded in a process that runs PyTorch"
+
+
+@pytest.fixture(scope="session")
+def retrieval() -> Iterator[Retrieval]:
+    """Run a function in one spawned retrieval process, shared by the session."""
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=1, mp_context=context) as pool:
+
+        def run[T](function: Callable[..., T], *args: Any) -> T:
+            return pool.submit(function, *args).result()
+
+        yield run
+
+
+@dataclass(frozen=True, slots=True)
+class Lake:
+    root: Path
+    snapshot: str
+    index: Path  # the directory of the snapshot's retrieval index
+
+
+def make_tiny_model(directory: Path) -> Path:
+    """A two-layer Llama with a word-level tokenizer over the test corpus, saved locally."""
+    import torch
+    from transformers import LlamaConfig, LlamaForCausalLM, PreTrainedTokenizerFast
+
+    tokenizer = Tokenizer(models.WordLevel(unk_token="<unk>"))
+    tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
+    special = ["<unk>", "<pad>", "<s>", EOS]
+    source = Source("passage", "https://a.example.org/", "primary")
+    corpus = [text for _, text in PAGES] + [
+        SYSTEM,
+        user_message("q", [source]),
+        NO_ANSWER_EN,
+        NO_ANSWER_KO,
+    ]
+    tokenizer.train_from_iterator(corpus, trainers.WordLevelTrainer(special_tokens=special))
+    fast = PreTrainedTokenizerFast(  # type: ignore[no-untyped-call]
+        tokenizer_object=tokenizer,
+        unk_token="<unk>",
+        pad_token="<pad>",
+        bos_token="<s>",
+        eos_token=EOS,
+    )
+    fast.save_pretrained(directory)
+    torch.manual_seed(0)
+    config = LlamaConfig(
+        vocab_size=len(fast),
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=1024,
+        pad_token_id=fast.pad_token_id,
+        bos_token_id=fast.bos_token_id,
+        eos_token_id=fast.eos_token_id,
+    )
+    LlamaForCausalLM(config).save_pretrained(directory)
+    return directory
+
+
+@pytest.fixture(scope="session")
+def base_model(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return make_tiny_model(tmp_path_factory.mktemp("base"))
+
+
+@pytest.fixture(scope="session")
+def built_lake(
+    tmp_path_factory: pytest.TempPathFactory, base_model: Path, retrieval: Retrieval
+) -> Lake:
+    """Do not change: shared by the session. Take ``lake`` for a copy to change."""
+    work = tmp_path_factory.mktemp("built")
+    registry_file = work / "sources.toml"
+    registry_file.write_text(REGISTRY_TOML, encoding="utf-8")
+    root = work / "lake"
+    captures = [
+        RawCapture.from_bytes(
+            text.encode(),
+            source_uri=uri,
+            fetched_at=AT.replace(second=n),
+            acquisition=Acquisition.HTTP_FETCH,
+            content_type="text/plain; charset=utf-8",
+        )
+        for n, (uri, text) in enumerate(PAGES)
+    ]
+    land(captures, root)
+    refine_all(root, load_registry(registry_file))
+    snapshot = build_gold(root, GoldPolicy(version="test")).snapshot
+    index = retrieval(build_hashing_index, root, snapshot)
+    tokenize_snapshot(root, snapshot, base_model / "tokenizer.json", eos_token=EOS)
+    return Lake(root, snapshot, index)
+
+
+@pytest.fixture
+def lake(built_lake: Lake, tmp_path: Path) -> Lake:
+    """A copy of the built lake that a test may change."""
+    root = tmp_path / "lake"
+    shutil.copytree(built_lake.root, root)
+    return Lake(root, built_lake.snapshot, root / built_lake.index.relative_to(built_lake.root))
