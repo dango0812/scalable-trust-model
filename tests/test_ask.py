@@ -131,6 +131,7 @@ def test_ask_traces_retrieval_and_generation(
     assert (report["questions"], report["expected_source_retrieved"]) == (2, 1)
     assert report["trace"] == str(out)
     document = json.loads(out.read_text(encoding="utf-8"))
+    assert b"\r" not in out.read_bytes()  # the same bytes on every platform
     manifest = json.loads((built_lake.index / "manifest.json").read_text(encoding="utf-8"))
     assert document["format"] == "trustmodel.trace/1"
     assert document["index"] == {"index_id": manifest["index_id"], "embedder": manifest["embedder"]}

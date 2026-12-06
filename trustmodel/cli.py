@@ -7,7 +7,8 @@ cannot be read, a loss that diverged) are printed as one line naming the fix, wi
 status 2; any other error is a fault and keeps its traceback.
 
 Both streams are written in UTF-8 on every platform, so a program that reads the JSON line
-reads the same bytes everywhere.
+reads the same bytes everywhere. Reports and traces are files of UTF-8 with LF line endings
+for the same reason: the file a Windows machine writes is the file a Linux machine writes.
 """
 
 import argparse
@@ -228,7 +229,7 @@ def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-    args.output.write_text(text, encoding="utf-8")
+    args.output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "command": "eval",
         "snapshot": args.snapshot,
@@ -279,7 +280,7 @@ def _ask(args: argparse.Namespace) -> dict[str, Any]:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-    args.output.write_text(text, encoding="utf-8")
+    args.output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "command": "ask",
         "snapshot": args.snapshot,

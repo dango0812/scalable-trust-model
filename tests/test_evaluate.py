@@ -166,6 +166,7 @@ def test_eval_reports_the_base_model_and_a_trained_run(
     assert baseline["run"] is None
     assert baseline["metrics"]["shown"]["cases"] == baseline["metrics"]["withheld"]["cases"] == 1
     document = json.loads((tmp_path / "base.json").read_text(encoding="utf-8"))
+    assert b"\r" not in (tmp_path / "base.json").read_bytes()
     assert document["format"] == "trustmodel.evaluation/1"
     assert document["qa"]["questions"] == 1
     assert document["settings"] == {"sources": 1, "seed": 0, "max_new_tokens": 4}

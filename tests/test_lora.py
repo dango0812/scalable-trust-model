@@ -123,6 +123,9 @@ def test_training_writes_an_adapter_logs_and_a_manifest(
     assert run["data"] == {"snapshot": "s"}
     assert run["token_windows"] == [len(windows), SEQ - 1]
     assert not {"output_dir", "device", "checkpoint_every", "log_every"} & set(run["config"])
+    # Text files hold the same bytes wherever the run was trained.
+    for name in ("run.json", "train_log.jsonl", "train_manifest.json"):
+        assert b"\r" not in (out / name).read_bytes(), name
 
 
 def test_a_resumed_run_ends_with_the_weights_and_log_of_an_uninterrupted_run(
@@ -164,6 +167,7 @@ def test_a_resumed_run_ends_with_the_weights_and_log_of_an_uninterrupted_run(
         return [(line["step"], line["loss"], line["tokens"]) for line in lines]
 
     assert comparable(log(crashed)) == comparable(log(whole))
+    assert b"\r" not in (crashed / "train_log.jsonl").read_bytes()  # trimmed, then appended
 
 
 def test_rerunning_a_finished_run_changes_nothing(
