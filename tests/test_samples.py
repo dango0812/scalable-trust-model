@@ -13,7 +13,7 @@ import pytest
 from trustpipe.archive.warc import capture_from_record, iter_records, open_archive
 from trustpipe.lake.schema import Acquisition
 
-from trustmodel.train.raft import parse_qa
+from trustmodel.raft import parse_qa
 
 SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "constitution"
 STATUTE = "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"

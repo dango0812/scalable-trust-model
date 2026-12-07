@@ -11,7 +11,7 @@ from trustmodel.cli import main
 from trustmodel.errors import InputError
 from trustmodel.evaluate import Case, cases, generate, load, metrics, score
 from trustmodel.prompt import NO_ANSWER_EN, NO_ANSWER_KO, Source
-from trustmodel.train.raft import QAPair, RagExample
+from trustmodel.raft import QAPair, RagExample
 
 ONE = Source("대통령의 임기는 5년으로 하며, 중임할 수 없다.", "https://a.example.org/70", "primary")
 TWO = Source("국회의원의 임기는 4년으로 한다.", "https://a.example.org/42", "primary")
@@ -92,7 +92,7 @@ def test_every_question_is_asked_with_and_without_its_passage() -> None:
 
 def finished_run(base_model: Path, out: Path, manifest: dict[str, Any]) -> Path:
     """A run directory holding an untrained adapter and the given manifest."""
-    from trustmodel.train.lora import TrainConfig, _load_model
+    from trustmodel.lora import TrainConfig, _load_model
 
     _, model = _load_model(TrainConfig(str(base_model), out, lora_r=4), "cpu")
     model.save_pretrained(out / "adapter")
@@ -103,7 +103,7 @@ def finished_run(base_model: Path, out: Path, manifest: dict[str, Any]) -> Path:
 def test_a_model_is_loaded_as_a_base_or_as_a_run_on_its_base(
     base_model: Path, tmp_path: Path
 ) -> None:
-    from trustmodel.train.lora import base_revision
+    from trustmodel.lora import base_revision
 
     with pytest.raises(InputError, match="either a base model or a training run"):
         load(None, None)
@@ -166,6 +166,7 @@ def test_eval_reports_the_base_model_and_a_trained_run(
     assert baseline["run"] is None
     assert baseline["metrics"]["shown"]["cases"] == baseline["metrics"]["withheld"]["cases"] == 1
     document = json.loads((tmp_path / "base.json").read_text(encoding="utf-8"))
+    assert b"\r" not in (tmp_path / "base.json").read_bytes()
     assert document["format"] == "trustmodel.evaluation/1"
     assert document["qa"]["questions"] == 1
     assert document["settings"] == {"sources": 1, "seed": 0, "max_new_tokens": 4}

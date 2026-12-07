@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import Any
 
 from trustmodel.errors import InputError
+from trustmodel.lora import base_revision, default_device, dtype_for
 from trustmodel.prompt import Source, no_answer, prompt_ids
-from trustmodel.train.lora import base_revision, default_device, dtype_for
-from trustmodel.train.raft import QAPair, RagExample
+from trustmodel.raft import QAPair, RagExample
 
 REPORT_FORMAT = "trustmodel.evaluation/1"
 _CITATION = re.compile(r"\[(\d{1,3})\]")

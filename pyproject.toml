@@ -48,7 +48,9 @@ requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
+# The package is the trustmodel/ directory at the root of the repository.
 module-name = "trustmodel"
+module-root = ""
 
 [tool.ruff]
 line-length = 100
@@ -76,7 +78,7 @@ select = [
 strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
-files = ["src", "tests", "scripts", "samples"]
+files = ["trustmodel", "tests", "scripts", "samples"]
 
 # The pipeline ships no py.typed marker yet; read its annotated source instead of treating
 # every name imported from it as Any.

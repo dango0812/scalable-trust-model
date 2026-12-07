@@ -35,7 +35,8 @@ Every ``log_every`` steps one JSON line goes to ``train_log.jsonl`` (loss, learn
 target tokens, cumulative seconds, tokens per second since the last line); a resumed run
 first drops the lines past its checkpoint. The finished adapter, the tokenizer and
 ``train_manifest.json`` (configuration, data and versions) are written to ``output_dir``;
-the manifest is written last, so its presence marks a complete run.
+the manifest is written last, so its presence marks a complete run. The text files of a run
+are UTF-8 with LF line endings on every platform.
 """
 
 import dataclasses
@@ -54,7 +55,7 @@ from trustpipe.gold.tokens import TokenWindows
 
 from trustmodel.errors import InputError
 from trustmodel.prompt import prompt_ids
-from trustmodel.train.raft import RagExample
+from trustmodel.raft import RagExample
 
 IGNORE = -100
 MANIFEST_FORMAT = "trustmodel.training/1"
@@ -311,7 +312,9 @@ def _claim_run(
             )
         return
     (config.output_dir / "train_manifest.json").unlink(missing_ok=True)
-    path.write_text(json.dumps(identity, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(identity, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def _trim_log(path: Path, step: int) -> None:
@@ -325,7 +328,7 @@ def _trim_log(path: Path, step: int) -> None:
                 kept.append(line + "\n")
         except json.JSONDecodeError:
             continue
-    path.write_text("".join(kept), encoding="utf-8")
+    path.write_text("".join(kept), encoding="utf-8", newline="\n")
 
 
 def train(
@@ -378,7 +381,7 @@ def train(
     model.train()
     began = time.perf_counter()  # the clock of this process's steps, without model loading
     last_time, last_tokens, seconds = began, tokens, earlier
-    with log_path.open("a", encoding="utf-8") as log:
+    with log_path.open("a", encoding="utf-8", newline="\n") as log:
         for step in range(start, config.steps):
             torch.manual_seed(config.seed * 1_000_003 + step)
             rate = config.learning_rate_at(step)
@@ -468,4 +471,6 @@ def _write_manifest(
         },
     }
     path = config.output_dir / "train_manifest.json"
-    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )

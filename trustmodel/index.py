@@ -4,7 +4,7 @@ Retrieval runs faiss; training runs PyTorch. On macOS their wheels each bundle t
 OpenMP runtime, and one process cannot use both: with faiss imported first, PyTorch's first
 parallel operation crashes the interpreter, and a faiss search after PyTorch has run aborts
 on the second runtime. Retrieval therefore runs in a spawned process that never imports
-PyTorch (``trustmodel.train.raft.answering_examples``), and nothing a training process
+PyTorch (``trustmodel.raft.answering_examples``), and nothing a training process
 imports loads faiss. This module imports the pipeline's index modules, and with them faiss,
 at the top: importing it is what makes a process a retrieval process.
 

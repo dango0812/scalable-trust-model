@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import runpy
 import sys
@@ -13,6 +14,7 @@ from trustpipe.gold.tokens import tokenizer_id
 
 from trustmodel import cli
 from trustmodel.cli import main
+from trustmodel.errors import InputError
 
 SMALL = ["--steps", "2", "--batch-size", "1", "--grad-accum", "2", "--seq-len", "384"]
 SMALL += ["--lora-r", "4", "--lora-alpha", "8", "--warmup-steps", "1", "--sources", "1"]
@@ -160,3 +162,41 @@ def test_python_dash_m_runs_the_cli(
         runpy.run_module("trustmodel", run_name="__main__")
     assert exit_info.value.code == 0
     assert '"command": "train"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("code_page", ["cp949", "cp1252", "ascii"])
+def test_the_report_is_utf8_whatever_the_code_page_of_the_pipe(
+    monkeypatch: pytest.MonkeyPatch, code_page: str
+) -> None:
+    # A Windows pipe gets the ANSI code page; none of these three can encode this report.
+    report = {"command": "ask", "trace": "보고서 ✓ café.json"}
+    monkeypatch.setitem(cli.COMMANDS, "train", lambda args: dict(report))
+    piped = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(piped, encoding=code_page))
+    assert main(["train", "0" * 16, "--base-model", "m", "--output", "o"]) == 0
+    sys.stdout.flush()
+    printed = json.loads(piped.getvalue().decode("utf-8"))
+    assert {key: printed[key] for key in report} == report
+
+
+def test_an_error_is_utf8_too(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(args: Namespace) -> dict[str, Any]:
+        raise InputError("질문 '임기는?' ✓")
+
+    monkeypatch.setitem(cli.COMMANDS, "train", refuse)
+    piped = io.BytesIO()
+    monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(piped, encoding="cp1252"))
+    with pytest.raises(SystemExit):
+        main(["train", "0" * 16, "--base-model", "m", "--output", "o"])
+    sys.stderr.flush()
+    assert "trustmodel: error: 질문 '임기는?' ✓" in piped.getvalue().decode("utf-8")
+
+
+def test_a_stream_that_is_not_a_text_file_is_left_as_it_is(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(cli.COMMANDS, "train", lambda args: {"command": "train"})
+    captured = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", captured)
+    assert main(["train", "0" * 16, "--base-model", "m", "--output", "o"]) == 0
+    assert json.loads(captured.getvalue())["command"] == "train"
