@@ -2,7 +2,7 @@
 
 [English](./README.md) | 한국어
 
-[samples/constitution](../../samples/constitution)으로 파인튜닝한
+[examples/constitution](../constitution)으로 파인튜닝한
 [HuggingFaceTB/SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)(Hugging Face) 샘플이며,
 [`examples/finetune.sh`](../finetune.sh)로 만들었습니다. 가중치는 git에 넣지 않습니다. 이
 디렉터리에는 실행이 남긴 기록과, 같은 실행을 다시 만드는 명령이 있습니다.
@@ -69,7 +69,7 @@
 
 ```sh
 uv sync --extra cpu
-uv run python samples/constitution/prepare.py lake        # 스냅샷 6bbf519adcf979c9
+uv run python examples/constitution/prepare.py lake        # 스냅샷 6bbf519adcf979c9
 uv run trustpipe --lake lake index 6bbf519adcf979c9 --embedder intfloat/multilingual-e5-small
 
 SOURCES=2 MAX_NEW_TOKENS=48 sh examples/finetune.sh smollm2-135m HuggingFaceTB/SmolLM2-135M-Instruct \

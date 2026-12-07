@@ -11,7 +11,7 @@
 The retrieval index depends on the embedding model and the token files on the language
 model, so both are made afterwards with ``trustpipe index`` and ``trustpipe tokens``.
 
-Usage: python samples/constitution/prepare.py LAKE [--warc WARC] [--articles ARTICLES.jsonl]
+Usage: python examples/constitution/prepare.py LAKE [--warc WARC] [--articles ARTICLES.jsonl]
 Prints one JSON line: the snapshot id and its document counts.
 """
 

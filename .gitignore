@@ -15,7 +15,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# The lake a sample or a local pipeline run builds (samples/constitution/prepare.py lake)
+# The lake a sample or a local pipeline run builds (examples/constitution/prepare.py lake)
 /lake/
 
 # Training outputs: checkpoints, adapters and runs belong in model storage, not in git

@@ -6,7 +6,7 @@ crawler would, and records the response with the pipeline's WARC writer, so ever
 the demo trains on can be traced to the bytes the server sent. Statutes are not protected
 by copyright in Korea (Copyright Act, article 7).
 
-Usage: python samples/constitution/fetch.py [--output WARC] [--url URL]
+Usage: python examples/constitution/fetch.py [--output WARC] [--url URL]
 """
 
 import argparse

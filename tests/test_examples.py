@@ -34,7 +34,7 @@ from trustmodel.service import Service
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 SERVER = EXAMPLES / "server"
-SAMPLE = EXAMPLES.parent / "samples" / "constitution"
+SAMPLE = EXAMPLES / "constitution"
 # A sample fine-tune is a directory of examples/ with the manifest of a training run.
 RUNS = sorted(path.parent for path in EXAMPLES.glob("*/train_manifest.json"))
 RECORDS = ["eval-base.json", "eval-tuned.json", "trace.json", "train_log.jsonl"]

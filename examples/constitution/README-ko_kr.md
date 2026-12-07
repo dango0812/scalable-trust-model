@@ -21,11 +21,11 @@
 ## 실행
 
 ```sh
-uv run python samples/constitution/prepare.py lake        # 스냅샷 id 출력: 6bbf519adcf979c9
+uv run python examples/constitution/prepare.py lake        # 스냅샷 id 출력: 6bbf519adcf979c9
 uv run trustpipe --lake lake index 6bbf519adcf979c9 --embedder intfloat/multilingual-e5-small
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 \
   --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --questions samples/constitution/questions.jsonl --output trace.json
+  --questions examples/constitution/questions.jsonl --output trace.json
 ```
 
 macOS에서는 신경망 임베더로 `trustpipe index`를 실행하면 크래시가 납니다. PyTorch와 faiss가 각자
@@ -83,15 +83,15 @@ CPU로는 몇 분, GPU나 맥북(MPS)으로는 1분이 채 걸리지 않습니�
 uv run trustpipe --lake lake tokens 6bbf519adcf979c9 --eos '<|endoftext|>' \
   --tokenizer "$(uv run hf download Qwen/Qwen2.5-0.5B-Instruct tokenizer.json --quiet)"
 uv run trustmodel --lake lake train 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --output runs/constitution --qa samples/constitution/train.jsonl
+  --output runs/constitution --qa examples/constitution/train.jsonl
 
 # 학습한 실행과 베이스 모델을 같은 질문으로 평가합니다.
 uv run trustmodel --lake lake eval 6bbf519adcf979c9 --run runs/constitution \
-  --qa samples/constitution/questions.jsonl --output eval-tuned.json
+  --qa examples/constitution/questions.jsonl --output eval-tuned.json
 uv run trustmodel --lake lake eval 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --qa samples/constitution/questions.jsonl --output eval-base.json
+  --qa examples/constitution/questions.jsonl --output eval-base.json
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 --run runs/constitution \
-  --questions samples/constitution/questions.jsonl --output trace-tuned.json
+  --questions examples/constitution/questions.jsonl --output trace-tuned.json
 ```
 
 기본 설정(16행짜리 step 1,000번, 행마다 최대 2,048토큰)은 GPU에 맞춰져 있습니다. CPU에서는

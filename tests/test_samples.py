@@ -15,7 +15,7 @@ from trustpipe.lake.schema import Acquisition
 
 from trustmodel.raft import QAPair, parse_qa
 
-SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "constitution"
+SAMPLE = Path(__file__).resolve().parents[1] / "examples" / "constitution"
 STATUTE = "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"
 
 
