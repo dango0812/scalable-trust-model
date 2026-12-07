@@ -9,7 +9,6 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from concurrent.futures.process import BrokenProcessPool
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +21,7 @@ from trustmodel import search as search_module
 from trustmodel.ask import Question
 from trustmodel.errors import InputError
 from trustmodel.prompt import NO_ANSWER_EN, Message, Source, messages, prompt_ids, render
-from trustmodel.search import Found, Retrieval, search
+from trustmodel.search import Retrieval, search
 from trustmodel.serve import (
     Answerer,
     Generation,
@@ -58,17 +57,6 @@ class Echo:
         return Generation("the registry [1]", 7)
 
 
-def alike(found: Sequence[Found], other: Sequence[Found]) -> bool:
-    """Whether two processes found the same passages with the same scores.
-
-    Compared without the last bits of BM25: the pipeline adds the terms of a query up in
-    an order that varies from one process to the next.
-    """
-    return [replace(f, bm25=None) for f in found] == [replace(f, bm25=None) for f in other] and [
-        f.bm25 for f in found
-    ] == pytest.approx([f.bm25 for f in other])
-
-
 def test_an_index_stays_open_for_one_search_after_another(built_lake: Lake) -> None:
     with Retrieval(built_lake.index) as retrieval:
         manifest = json.loads((built_lake.index / "manifest.json").read_text(encoding="utf-8"))
@@ -79,7 +67,7 @@ def test_an_index_stays_open_for_one_search_after_another(built_lake: Lake) -> N
         assert found[0].source_uri == PRIMARY
         # What the one-shot search of `trustmodel ask` finds, passage for passage.
         _, [once] = search(built_lake.root, built_lake.snapshot, [QUESTION], k=3)
-        assert alike(found, once)
+        assert found == once
         both = retrieval.search(["agency statistics report", QUESTION], 2)
         assert [len(passages) for passages in both] == [2, 2]
         assert both[1] == found[:2]
@@ -100,7 +88,7 @@ def test_a_retrieval_process_that_died_is_replaced(built_lake: Lake) -> None:
         process = retrieval._pool.submit(os.getpid).result()
         os.kill(process, signal.SIGTERM)
         [after] = retrieval.search([QUESTION])
-        assert alike(after, before)
+        assert after == before
         assert retrieval._pool.submit(os.getpid).result() != process
 
         # Two threads find the process dead; the second one uses what the first opened.
