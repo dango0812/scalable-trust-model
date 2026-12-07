@@ -8,6 +8,7 @@ import threading
 import urllib.error
 import urllib.request
 from collections.abc import Iterator, Sequence
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +92,24 @@ def test_a_question_is_answered_with_its_trace_record(
     ]
     assert all(line["ms"] >= 0 for line in lines)
     assert QUESTION not in log.getvalue()
+
+
+def test_a_request_is_counted_and_logged_before_its_reply_leaves(
+    running: tuple[Service, Echo, io.StringIO], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A client that has its reply reads the count and the log without waiting for the server.
+    service, _, log = running
+    seen: list[tuple[int, int]] = []
+    send_response = BaseHTTPRequestHandler.send_response
+
+    def recording(handler: BaseHTTPRequestHandler, code: int, message: str | None = None) -> None:
+        seen.append((service.requests, len(log.getvalue().splitlines())))
+        send_response(handler, code, message)
+
+    monkeypatch.setattr(BaseHTTPRequestHandler, "send_response", recording)
+    assert call(f"{service.url}/health")[0] == 200
+    assert call(f"{service.url}/nope")[0] == 404
+    assert seen == [(1, 1), (2, 2)]
 
 
 def test_a_client_that_generates_itself_gets_the_passages_and_the_prompt(
