@@ -78,7 +78,7 @@ select = [
 strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
-files = ["trustmodel", "tests", "scripts", "samples", "examples"]
+files = ["trustmodel", "tests", "scripts", "examples"]
 
 # The pipeline ships no py.typed marker yet; read its annotated source instead of treating
 # every name imported from it as Any.

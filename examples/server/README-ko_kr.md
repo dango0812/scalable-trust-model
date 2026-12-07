@@ -2,9 +2,6 @@
 
 [English](./README.md) | 한국어
 
-학습한 run을 서버에 올리는 방법입니다. 어떤 언어에서든 호출할 수 있는 HTTP 서비스로, Python
-애플리케이션 안에서, 그리고 Node 게이트웨이 뒤에서 쓰는 세 가지를 다룹니다.
-
 ![클라이언트가 애플리케이션에 묻고, 애플리케이션이 trustmodel serve에 묻습니다. 서비스는 질문을 임베딩하고, 인덱스를 검색하고, 프롬프트를 만들고, 생성한 뒤 답과 인용을 돌려줍니다](./architecture.svg)
 
 | 파일                               | 내용                                                          |
@@ -22,15 +19,17 @@
 
 ```sh
 uv run trustmodel --lake lake serve 6bbf519adcf979c9 --run runs/constitution --port 8000
-# 베이스 모델만 쓰려면: --base-model Qwen/Qwen2.5-0.5B-Instruct
-```
-
-요청을 받기 시작하면 JSON 한 줄(`{"command": "serve", "url": ...}`)을 출력하므로, 프로세스
-관리자가 그 줄을 기다릴 수 있습니다. 그다음에는 HTTP를 쓸 수 있는 어디에서든 호출합니다.
-
-```sh
 curl -s localhost:8000/answer -d '{"question": "국회의원의 임기는 몇 년인가요?"}'
+python examples/server/python/client.py http://127.0.0.1:8000 "국회의원의 임기는 몇 년인가요?"
 ```
+
+서비스는 요청을 받기 시작하면 JSON 한 줄(`{"command": "serve", "url": ...}`)을 출력하므로, 프로세스
+관리자가 그 줄을 기다릴 수 있습니다. 응답은 `trustmodel ask`가 질문마다 기록하는 것과 같으므로,
+오프라인에서 살펴본 것이 곧 서버가 돌려주는 것입니다. `--run` 대신
+`--base-model Qwen/Qwen2.5-0.5B-Instruct`를 주면 베이스 모델만으로 서빙합니다.
+
+<details>
+<summary>응답 예시, 요청 필드, 오류</summary>
 
 ```json
 {
@@ -52,31 +51,29 @@ curl -s localhost:8000/answer -d '{"question": "국회의원의 임기는 몇 �
 베이스 모델은 답은 하지만 인용은 하지 않습니다. 출력이 `[1]`을 인용하면 그 패시지가 출처, 신뢰
 등급과 함께 `citations`에 들어갑니다.
 
-이 레코드는 `trustmodel ask`가 질문마다 기록하는 것과 같으므로, 오프라인에서 살펴본 것이 곧 서버가
-돌려주는 것입니다. 요청에는 `"sources"`(1~16), `"min_tier"`, `"max_new_tokens"`(서비스 설정값까지)를
-추가할 수 있습니다. 오류는 `{"error": ...}` 형식이며, 클라이언트가 고칠 수 있는 요청은 400, 토큰이
-없으면 401, 모델 서버가 답하지 않으면 502, 서비스의 결함은 500입니다. 나머지는
+요청에는 `"sources"`(1~16), `"min_tier"`, `"max_new_tokens"`(서비스 설정값까지)를 추가할 수 있습니다.
+오류는 `{"error": ...}` 형식이며, 클라이언트가 고칠 수 있는 요청은 400, 토큰이 없으면 401, 모델
+서버가 답하지 않으면 502, 서비스의 결함은 500입니다. 나머지는
 [trustmodel/service.py](../../trustmodel/service.py)에 있습니다.
 
-`python/client.py`는 같은 호출을 Python으로 한 것입니다.
-
-```sh
-python examples/server/python/client.py http://127.0.0.1:8000 "국회의원의 임기는 몇 년인가요?"
-```
+</details>
 
 ## 2. Python 애플리케이션 안에서
-
-서비스가 실행하는 코드가 `trustmodel.serve.Answerer`입니다. 애플리케이션은 시작할 때 하나를 열고
-핸들러에서 호출합니다. `python/embed.py`에 두 부분(`open_answerer`, `reply`)이 모두 있고, 단독으로도
-실행됩니다.
 
 ```sh
 uv run python examples/server/python/embed.py lake/index/snapshot=6bbf519adcf9/embedder=ae2575f4afcd \
   --run runs/constitution "국회의원의 임기는 몇 년인가요?"
 ```
 
-FastAPI에 연결하면 다음과 같습니다(스케치입니다. FastAPI는 이 저장소의 의존성이 아니어서, 이 블록은
-테스트가 실행하지 않습니다).
+서비스가 실행하는 코드가 `trustmodel.serve.Answerer`입니다. 애플리케이션은 시작할 때 하나를 열고
+핸들러에서 호출합니다. `python/embed.py`에 두 부분(`open_answerer`, `reply`)이 모두 있습니다.
+`Answerer` 하나가 한 프로세스의 모든 스레드를 처리하고, 서버의 워커 프로세스(`uvicorn --workers 4`)는
+저마다 하나씩 열어 모델도 저마다 한 벌씩 올립니다.
+
+<details>
+<summary>FastAPI에 연결하기</summary>
+
+스케치입니다. FastAPI는 이 저장소의 의존성이 아니어서, 이 블록은 테스트가 실행하지 않습니다.
 
 ```python
 from contextlib import asynccontextmanager
@@ -111,14 +108,9 @@ def ask(body: Ask) -> JSONResponse:  # 일반 def이므로 워커 스레드에�
     return JSONResponse(document, status_code=status)
 ```
 
-`Answerer` 하나가 한 프로세스의 모든 스레드를 처리합니다. 서버의 워커 프로세스(`uvicorn --workers 4`)는
-저마다 하나씩 열고, 모델도 저마다 한 벌씩 올립니다.
+</details>
 
 ## 3. Node 게이트웨이 뒤에서
-
-Node는 모델을 불러올 수 없으므로 서비스를 호출합니다. `node/gateway.mjs`가 그 사이에 놓이는
-애플리케이션 서버입니다. 요청을 검증하고, 서비스의 토큰을 붙이고, 서비스의 실패를 자신의 상태 코드로
-바꾸고, 화면에 보여줄 내용만 돌려줍니다.
 
 ```sh
 TRUSTMODEL_URL=http://127.0.0.1:8000 PORT=3000 node examples/server/node/server.mjs
@@ -129,11 +121,11 @@ curl -s localhost:3000/ask -d '{"question": "국회의원의 임기는 몇 년�
 {"answer": "4년", "abstained": false, "citations": [], "seconds": {"retrieval": 0.05, "generation": 7.43}}
 ```
 
-답의 인용마다 인용한 패시지가 함께 옵니다.
-`{"n": 1, "sourceUri": "https://…", "tier": "primary", "text": "제42조 국회의원의 임기는 4년으로 한다."}`
-
-기존 Express나 Fastify 애플리케이션에서 쓰려면 `ask`와 `shape`를 라우트로 옮기면 됩니다.
-`createGateway`는 평범한 `http.Server`를 돌려줍니다.
+Node는 모델을 불러올 수 없으므로 게이트웨이가 서비스를 호출합니다. 요청을 검증하고, 서비스의 토큰을
+붙이고, 서비스의 실패를 자신의 상태 코드로 바꾸고, 인용마다 인용한 패시지를 함께 돌려줍니다
+(`{"n": 1, "sourceUri": "https://…", "tier": "primary", "text": "…"}`). 기존 Express나 Fastify
+애플리케이션에서는 `ask`와 `shape`를 라우트로 옮기면 됩니다. `createGateway`는 평범한 `http.Server`를
+돌려줍니다.
 
 ## 모델을 어디서 실행할지
 
@@ -144,6 +136,9 @@ curl -s localhost:3000/ask -d '{"question": "국회의원의 임기는 몇 년�
 | 생성은 모델 서버에서 | `--api-url http://vllm:8000/v1 --api-model constitution` 추가 | 인덱스 디렉터리, run의 `tokenizer/`와 `train_manifest.json`. 가중치는 필요 없습니다 |
 | 서버에 lake가 없음 | `--index /srv/index` 추가 | `lake/index/snapshot=<id>/embedder=<id>/`의 사본 |
 | 어댑터 없이 병합된 모델 | `--run` 대신 `--base-model /srv/merged/constitution` | `python/merge.py`가 만든 병합 디렉터리 |
+
+<details>
+<summary>vLLM, 병합 모델, 스트리밍</summary>
 
 모델 서버를 쓰면 어댑터는 그쪽에서 불러옵니다. vLLM이라면 다음과 같습니다.
 
@@ -179,18 +174,15 @@ uv run trustmodel serve 6bbf519adcf979c9 --index /srv/index --base-model /srv/me
 돌려주므로, 그것을 `"stream": true`와 함께 모델 서버에 보내고, 답의 `[n]`을 같은 `n`의 패시지와
 연결하면 됩니다.
 
+</details>
+
 ## 사용자에게 공개하기 전에
 
-- **주소와 토큰.** 서비스는 127.0.0.1에서만 요청을 받습니다. 다른 주소(`--host 0.0.0.0`)로 열 때는
-  `TRUSTMODEL_TOKEN`을 설정하세요. 그러면 요청에 bearer 토큰이 필요합니다. TLS는 없으므로
-  게이트웨이나 프록시에서 처리하세요.
-- **부하.** 로컬 모델은 한 번에 답 하나를 생성하고, 나머지 요청은 차례를 기다립니다. 프로세스를
-  늘리거나, 동시 요청을 배치로 처리하는 모델 서버를 쓰세요.
-- **근거가 없으면 답하지 않기.** `--min-cosine`은 질문과 너무 다른 패시지를 버립니다. 남은 것이
-  없으면 모델에 묻지 않고 "답 없음" 문장으로 답합니다. 값은 자신의 질문으로 만든 trace에서
-  패시지의 `cosine`을 보고 정하세요.
-- **신뢰할 수 있는 출처만.** 서비스에는 `--min-tier institutional`, 요청에는 `"min_tier"`를 씁니다.
-- **종료.** SIGTERM과 Ctrl+C는 서비스를 정상 종료합니다. 강제 종료되더라도 검색 프로세스는 스스로
-  끝납니다.
-- **로그.** 요청마다 stderr에 JSON 한 줄(메서드, 경로, 상태, 밀리초)을 남깁니다. 질문은 기록하지
-  않습니다.
+| 항목 | 할 일 |
+| ---- | ----- |
+| 주소와 토큰 | 서비스는 127.0.0.1에서만 요청을 받습니다. 다른 주소(`--host 0.0.0.0`)로 열 때는 `TRUSTMODEL_TOKEN`을 설정하세요. 그러면 요청에 bearer 토큰이 필요합니다. TLS는 없으므로 게이트웨이나 프록시에서 처리하세요. |
+| 부하 | 로컬 모델은 한 번에 답 하나를 생성하고, 나머지 요청은 차례를 기다립니다. 프로세스를 늘리거나, 동시 요청을 배치로 처리하는 모델 서버를 쓰세요. |
+| 근거가 없으면 답하지 않기 | `--min-cosine`은 질문과 너무 다른 패시지를 버립니다. 남은 것이 없으면 모델에 묻지 않고 "답 없음" 문장으로 답합니다. 값은 자신의 질문으로 만든 trace에서 패시지의 `cosine`을 보고 정하세요. |
+| 신뢰할 수 있는 출처만 | 서비스에는 `--min-tier institutional`, 요청에는 `"min_tier"`를 씁니다. |
+| 종료 | SIGTERM과 Ctrl+C는 서비스를 정상 종료합니다. 강제 종료되더라도 검색 프로세스는 스스로 끝납니다. |
+| 로그 | 요청마다 stderr에 JSON 한 줄(메서드, 경로, 상태, 밀리초)을 남깁니다. 질문은 기록하지 않습니다. |

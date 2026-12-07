@@ -22,11 +22,11 @@ Statutes are not protected by copyright in Korea (Copyright Act, article 7).
 ## Run it
 
 ```sh
-uv run python samples/constitution/prepare.py lake        # prints the snapshot id: 6bbf519adcf979c9
+uv run python examples/constitution/prepare.py lake        # prints the snapshot id: 6bbf519adcf979c9
 uv run trustpipe --lake lake index 6bbf519adcf979c9 --embedder intfloat/multilingual-e5-small
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 \
   --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --questions samples/constitution/questions.jsonl --output trace.json
+  --questions examples/constitution/questions.jsonl --output trace.json
 ```
 
 On macOS, `trustpipe index` with a neural embedder crashes. PyTorch and faiss each bundle
@@ -86,15 +86,15 @@ held out: a model is measured on articles it was never trained to answer from.
 uv run trustpipe --lake lake tokens 6bbf519adcf979c9 --eos '<|endoftext|>' \
   --tokenizer "$(uv run hf download Qwen/Qwen2.5-0.5B-Instruct tokenizer.json --quiet)"
 uv run trustmodel --lake lake train 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --output runs/constitution --qa samples/constitution/train.jsonl
+  --output runs/constitution --qa examples/constitution/train.jsonl
 
 # The run and its base model on the same held-out questions.
 uv run trustmodel --lake lake eval 6bbf519adcf979c9 --run runs/constitution \
-  --qa samples/constitution/questions.jsonl --output eval-tuned.json
+  --qa examples/constitution/questions.jsonl --output eval-tuned.json
 uv run trustmodel --lake lake eval 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --qa samples/constitution/questions.jsonl --output eval-base.json
+  --qa examples/constitution/questions.jsonl --output eval-base.json
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 --run runs/constitution \
-  --questions samples/constitution/questions.jsonl --output trace-tuned.json
+  --questions examples/constitution/questions.jsonl --output trace-tuned.json
 ```
 
 The default settings (1,000 steps of 16 rows, up to 2,048 tokens each) are sized for a GPU.

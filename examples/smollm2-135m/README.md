@@ -3,7 +3,7 @@
 English | [한국어](./README-ko_kr.md)
 
 A sample fine-tune of [HuggingFaceTB/SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Hugging Face) on
-[samples/constitution](../../samples/constitution), made with
+[examples/constitution](../constitution), made with
 [`examples/finetune.sh`](../finetune.sh). The weights stay out of git: this directory holds
 what the run recorded, and the commands that make it again.
 
@@ -70,7 +70,7 @@ The first three questions with the source shown:
 
 ```sh
 uv sync --extra cpu
-uv run python samples/constitution/prepare.py lake        # snapshot 6bbf519adcf979c9
+uv run python examples/constitution/prepare.py lake        # snapshot 6bbf519adcf979c9
 uv run trustpipe --lake lake index 6bbf519adcf979c9 --embedder intfloat/multilingual-e5-small
 
 SOURCES=2 MAX_NEW_TOKENS=48 sh examples/finetune.sh smollm2-135m HuggingFaceTB/SmolLM2-135M-Instruct \

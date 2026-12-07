@@ -7,10 +7,10 @@
 #   examples/finetune.sh qwen2.5-0.5b Qwen/Qwen2.5-0.5B-Instruct --steps 100
 #
 # Environment, each with a default:
-#   LAKE            the lake of samples/constitution/prepare.py (lake)
+#   LAKE            the lake of examples/constitution/prepare.py (lake)
 #   SNAPSHOT        its gold snapshot (6bbf519adcf979c9)
-#   QA              the questions to train on (samples/constitution/train.jsonl)
-#   HELD_OUT        the questions to score on (samples/constitution/questions.jsonl)
+#   QA              the questions to train on (examples/constitution/train.jsonl)
+#   HELD_OUT        the questions to score on (examples/constitution/questions.jsonl)
 #   SOURCES         passages shown per question, in training and after (4)
 #   MAX_NEW_TOKENS  longest answer when scoring and tracing (96)
 #   RUNS            where run directories go; the weights stay there (runs)
@@ -26,8 +26,8 @@ shift 2
 
 lake=${LAKE:-lake}
 snapshot=${SNAPSHOT:-6bbf519adcf979c9}
-qa=${QA:-samples/constitution/train.jsonl}
-held_out=${HELD_OUT:-samples/constitution/questions.jsonl}
+qa=${QA:-examples/constitution/train.jsonl}
+held_out=${HELD_OUT:-examples/constitution/questions.jsonl}
 sources=${SOURCES:-4}
 tokens=${MAX_NEW_TOKENS:-96}
 run=${RUNS:-runs}/$name
