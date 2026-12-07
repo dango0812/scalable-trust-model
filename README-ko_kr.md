@@ -1,3 +1,5 @@
+![scalable-trust-model](./docs/banner.webp)
+
 # scalable-trust-model
 
 [English](./README.md) | 한국어
