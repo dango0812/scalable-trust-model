@@ -185,6 +185,15 @@ class Service:
                 status, document = 500, {"error": "internal error"}
                 self._write({"error": traceback.format_exc()})
         data = json.dumps(document, ensure_ascii=False).encode("utf-8")
+        # Counted and logged before the reply leaves: a client holding its reply finds the
+        # request in both, instead of racing the thread that answered it.
+        with self._lock:
+            self.requests += 1
+        route = handler.path.split("?", 1)[0]
+        milliseconds = round((time.perf_counter() - started) * 1000, 1)
+        self._write(
+            {"method": handler.command, "path": route, "status": status, "ms": milliseconds}
+        )
         handler.send_response(status)
         handler.send_header("Content-Type", "application/json; charset=utf-8")
         handler.send_header("Content-Length", str(len(data)))
@@ -194,13 +203,6 @@ class Service:
             handler.close_connection = True
         handler.end_headers()
         handler.wfile.write(data)
-        with self._lock:
-            self.requests += 1
-        route = handler.path.split("?", 1)[0]
-        milliseconds = round((time.perf_counter() - started) * 1000, 1)
-        self._write(
-            {"method": handler.command, "path": route, "status": status, "ms": milliseconds}
-        )
 
     def _write(self, line: dict[str, Any]) -> None:
         if self._log is not None:
