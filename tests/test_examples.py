@@ -1,13 +1,22 @@
-"""The server examples run as their READMEs say: in process, over HTTP, behind Node."""
+"""The examples are what they say they are.
 
+The server examples run as their README says: in process, over HTTP, behind Node. The
+script of the sample fine-tunes trains, scores and traces, and every sample directory
+holds the records of one run, with the figures its README states.
+"""
+
+import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -23,7 +32,14 @@ from trustmodel.evaluate import load as load_model
 from trustmodel.serve import Answerer
 from trustmodel.service import Service
 
-SERVER = Path(__file__).resolve().parents[1] / "examples" / "server"
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+SERVER = EXAMPLES / "server"
+SAMPLE = EXAMPLES.parent / "samples" / "constitution"
+# A sample fine-tune is a directory of examples/ with the manifest of a training run.
+RUNS = sorted(path.parent for path in EXAMPLES.glob("*/train_manifest.json"))
+RECORDS = ["eval-base.json", "eval-tuned.json", "trace.json", "train_log.jsonl"]
+RECORDS.append("train_manifest.json")
+SH = shutil.which("sh")
 
 
 def example(name: str) -> ModuleType:
@@ -233,3 +249,108 @@ def test_a_node_gateway_answers_through_the_service(service: Service, gateway: A
     unreachable = (503, {"error": "the answering service is unreachable"})
     assert call(f"{down}/ask", {"question": QUESTION}) == unreachable
     assert call(f"{down}/healthz") == unreachable
+
+
+def load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.skipif(SH is None, reason="needs a POSIX shell (Git for Windows has one)")
+def test_the_fine_tuning_script_trains_scores_and_traces(
+    built_lake: Lake, base_model: Path, tmp_path: Path
+) -> None:
+    assert SH is not None
+    qa = tmp_path / "qa.jsonl"
+    row = {"question": QUESTION, "answer": "the registry", "source_uri": PRIMARY}
+    row["evidence"] = QUESTION
+    qa.write_text((json.dumps(row) + "\n") * 3, encoding="utf-8")
+    out = tmp_path / "records"
+    environment = {
+        **os.environ,
+        "LAKE": built_lake.root.as_posix(),
+        "SNAPSHOT": built_lake.snapshot,
+        "QA": qa.as_posix(),
+        "HELD_OUT": qa.as_posix(),
+        "SOURCES": "1",
+        "MAX_NEW_TOKENS": "2",
+        "RUNS": (tmp_path / "runs").as_posix(),
+        "OUT": out.as_posix(),
+        "TRUSTMODEL": f"{Path(sys.executable).as_posix()} -m trustmodel",
+    }
+    settings = ["--steps", "2", "--batch-size", "1", "--grad-accum", "1", "--seq-len", "384"]
+    settings += ["--lora-r", "4", "--lora-alpha", "8", "--warmup-steps", "1", "--rag-ratio", "1"]
+    ran = subprocess.run(
+        [SH, (EXAMPLES / "finetune.sh").as_posix(), "tiny", base_model.as_posix(), *settings],
+        env=environment,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert ran.returncode == 0, ran.stderr
+    assert sorted(path.name for path in out.iterdir()) == RECORDS
+    manifest = load(out / "train_manifest.json")
+    assert (manifest["result"]["steps"], manifest["data"]["qa"]["sources"]) == (2, 1)
+    assert (tmp_path / "runs" / "tiny" / "adapter").is_dir()
+    base, tuned = load(out / "eval-base.json"), load(out / "eval-tuned.json")
+    assert (base["run"], base["qa"]["questions"]) == (None, 3)
+    assert tuned["run"] is not None
+    assert base["settings"] == tuned["settings"] == {"sources": 1, "seed": 0, "max_new_tokens": 2}
+    assert len(load(out / "trace.json")["questions"]) == 3
+
+
+def test_there_are_five_sample_fine_tunes_and_an_index_of_them() -> None:
+    assert len(RUNS) == 5
+    ET.parse(EXAMPLES / "results.svg")  # noqa: S314
+    for name in ("README.md", "README-ko_kr.md"):
+        index = (EXAMPLES / name).read_text(encoding="utf-8")
+        assert all(f"](./{run.name}" in index for run in RUNS)
+
+
+@pytest.mark.parametrize("run", RUNS, ids=lambda run: run.name)
+def test_a_sample_fine_tune_holds_the_records_of_one_run(run: Path) -> None:
+    manifest = load(run / "train_manifest.json")
+    base, tuned = load(run / "eval-base.json"), load(run / "eval-tuned.json")
+    # Trained on the sample's training questions, scored on the ones it holds out.
+    assert manifest["data"]["qa"]["sha256"] == sha256(SAMPLE / "train.jsonl")
+    assert base["qa"]["sha256"] == tuned["qa"]["sha256"] == sha256(SAMPLE / "questions.jsonl")
+    # One base model at one commit, asked the same way before and after.
+    pinned = (manifest["base_model"], manifest["base_revision"])
+    assert (base["base_model"], base["base_revision"]) == pinned
+    assert (tuned["base_model"], tuned["base_revision"]) == pinned
+    assert base["run"] is None
+    assert tuned["run"] is not None
+    assert base["settings"] == tuned["settings"]
+    assert base["settings"]["sources"] == manifest["data"]["qa"]["sources"]
+    log = [json.loads(line) for line in (run / "train_log.jsonl").read_text("utf-8").splitlines()]
+    assert log[-1]["step"] == manifest["result"]["steps"] == manifest["config"]["steps"]
+    assert len(load(run / "trace.json")["questions"]) == base["qa"]["questions"]
+    # Records and drawings only: the weights are not here.
+    kept = {path.name for path in run.iterdir()}
+    assert kept == {*RECORDS, "README.md", "README-ko_kr.md", "architecture.svg", "apply.svg"}
+    assert all(path.stat().st_size < 1_000_000 for path in run.iterdir())
+    for drawing in ("architecture.svg", "apply.svg"):
+        ET.parse(run / drawing)  # noqa: S314
+
+
+@pytest.mark.parametrize("run", RUNS, ids=lambda run: run.name)
+@pytest.mark.parametrize("name", ["README.md", "README-ko_kr.md"])
+def test_the_readme_of_a_sample_states_what_its_records_hold(run: Path, name: str) -> None:
+    readme = (run / name).read_text(encoding="utf-8")
+    manifest = load(run / "train_manifest.json")
+    base, tuned = load(run / "eval-base.json"), load(run / "eval-tuned.json")
+    assert manifest["base_model"] in readme
+    assert manifest["base_revision"] in readme
+    assert f"--steps {manifest['config']['steps']} " in readme
+    scores = [("shown", "answer"), ("shown", "citation"), ("shown", "answer_and_citation")]
+    scores += [("shown", "abstained"), ("withheld", "abstained")]
+    rows = re.findall(r"\| (\d+%) +\| (\d+%) +\|\n", readme)
+    stated = [
+        (f"{base['metrics'][group][key]:.0%}", f"{tuned['metrics'][group][key]:.0%}")
+        for group, key in scores
+    ]
+    assert rows == stated

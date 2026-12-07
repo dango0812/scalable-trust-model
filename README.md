@@ -12,7 +12,8 @@ Fine-tuning and evaluation of models on data from [scalable-trust-pipeline](http
 | `trustmodel serve` | answer questions over HTTP, with the index and the model kept open           |
 
 [samples/constitution](./samples/constitution) runs all of it on the Korean constitution, with
-the trace of a real run.
+the trace of a real run. [examples](./examples) has five small base models fine-tuned on that
+sample, with what each run recorded and how to apply it, and server code in Python and Node.
 
 ## Training
 

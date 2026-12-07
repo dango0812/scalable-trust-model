@@ -1,0 +1,10 @@
+{"step": 10, "loss": 0.761229, "lr": 0.00029882064935914164, "tokens": 93, "seconds": 65.351, "tokens_per_second": 1.4}
+{"step": 20, "loss": 0.09921, "lr": 0.00028578845952580297, "tokens": 187, "seconds": 112.99, "tokens_per_second": 2.0}
+{"step": 30, "loss": 0.260097, "lr": 0.0002596669658767859, "tokens": 269, "seconds": 165.958, "tokens_per_second": 1.5}
+{"step": 40, "loss": 0.021537, "lr": 0.0002232868375656965, "tokens": 366, "seconds": 237.299, "tokens_per_second": 1.4}
+{"step": 50, "loss": 1.527073, "lr": 0.00018059042599089412, "tokens": 468, "seconds": 305.428, "tokens_per_second": 1.5}
+{"step": 60, "loss": 0.000337, "lr": 0.00013620454984959417, "tokens": 576, "seconds": 370.952, "tokens_per_second": 1.6}
+{"step": 70, "loss": 0.425461, "lr": 9.493910753953597e-05, "tokens": 665, "seconds": 424.653, "tokens_per_second": 1.7}
+{"step": 80, "loss": 0.006144, "lr": 6.126585003432406e-05, "tokens": 761, "seconds": 488.327, "tokens_per_second": 1.5}
+{"step": 90, "loss": 0.000281, "lr": 3.88337972790728e-05, "tokens": 867, "seconds": 557.506, "tokens_per_second": 1.5}
+{"step": 100, "loss": 0.04062, "lr": 3.007381025897498e-05, "tokens": 976, "seconds": 630.096, "tokens_per_second": 1.5}

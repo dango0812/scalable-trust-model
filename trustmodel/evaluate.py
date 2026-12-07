@@ -24,7 +24,7 @@ from typing import Any
 
 from trustmodel.errors import InputError
 from trustmodel.lora import at_revision, base_revision, default_device, dtype_for, file_sha256
-from trustmodel.prompt import Source, no_answer, prompt_ids
+from trustmodel.prompt import Source, end_of_turn, no_answer, prompt_ids
 from trustmodel.raft import QAPair, RagExample
 
 REPORT_FORMAT = "trustmodel.evaluation/1"
@@ -176,6 +176,17 @@ def load(
     return model, tokenizer, context
 
 
+def stop_ids(configured: int | Sequence[int] | None, tokenizer: Any) -> list[int]:
+    """Every token that ends an answer: the model's own, the tokenizer's, the template's.
+
+    The three are one token for most models. Where they differ, an answer that ends with
+    any of them has ended.
+    """
+    own = [configured] if isinstance(configured, int) else list(configured or [])
+    known = [*own, tokenizer.eos_token_id, end_of_turn(tokenizer)]
+    return sorted({token for token in known if token is not None})
+
+
 def generate(
     model: Any, tokenizer: Any, drawn: Sequence[Case], *, max_new_tokens: int
 ) -> list[str]:
@@ -187,7 +198,7 @@ def generate(
     settings = GenerationConfig(  # type: ignore[no-untyped-call]
         do_sample=False,
         max_new_tokens=max_new_tokens,
-        eos_token_id=model.generation_config.eos_token_id or tokenizer.eos_token_id,
+        eos_token_id=stop_ids(model.generation_config.eos_token_id, tokenizer) or None,
         pad_token_id=pad,
     )
     # Replaced, not passed: passed, it is merged with the model's sampling defaults.
