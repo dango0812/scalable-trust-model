@@ -1,0 +1,65 @@
+{
+  "base_files": {
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "config": {
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "batch_size": 1,
+    "checkpoint_every": 25,
+    "device": "cpu",
+    "grad_accum": 1,
+    "learning_rate": 0.0003,
+    "log_every": 10,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_r": 16,
+    "min_lr_ratio": 0.1,
+    "output_dir": "runs\\qwen2.5-0.5b",
+    "rag_ratio": 1.0,
+    "seed": 0,
+    "seq_len": 2048,
+    "steps": 100,
+    "warmup_steps": 5
+  },
+  "data": {
+    "answering_examples": 99,
+    "index": {
+      "embedder": "{\"dimensions\":384,\"kind\":\"transformer\",\"model\":\"intfloat/multilingual-e5-small\",\"passage_prefix\":\"passage: \",\"query_prefix\":\"query: \",\"revision\":\"local\"}",
+      "index_id": "012ce97cf1f2d833"
+    },
+    "qa": {
+      "file": "train.jsonl",
+      "oracle_rate": 0.8,
+      "questions": 99,
+      "sha256": "d38eb3eca297597173e1bd658072bd780ded6c9fc29e7b4be4b485f6ba1b7242",
+      "sources": 2
+    },
+    "skipped_examples": 0,
+    "snapshot": "6bbf519adcf979c9",
+    "token_windows": 0,
+    "tokens": null
+  },
+  "format": "trustmodel.training/1",
+  "result": {
+    "final_loss": 0.3797873556613922,
+    "resumed_from": 0,
+    "seconds": 617.098,
+    "steps": 100,
+    "tokens": 933
+  },
+  "versions": {
+    "peft": "0.22.0",
+    "scalable-trust-model": "0.1.0",
+    "scalable-trust-pipeline": "0.1.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.0"
+  }
+}

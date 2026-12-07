@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 416" width="900" height="416" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">How to apply the SmolLM2-135M-Instruct run</title>
+  <desc id="desc">trustpipe makes a gold snapshot and its index; trustmodel train writes a run directory with the adapter, the tokenizer and a manifest; trustmodel eval and ask check it. The run directory is then served in one process, with generation on a model server, or inside an application.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="900" height="416" rx="12" fill="#ffffff"/>
+  <text x="24" y="36" font-size="16" font-weight="600" fill="#0f172a">From a snapshot to a server: SmolLM2-135M-Instruct</text>
+  <rect x="24" y="56" width="190" height="78" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="119" y="80" font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">Gold snapshot + index</text>
+  <text x="119" y="99" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">trustpipe gold</text>
+  <text x="119" y="115" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">trustpipe index</text>
+  <path d="M214 95H242" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="248" y="56" width="190" height="78" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="343" y="80" font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">Train</text>
+  <text x="343" y="99" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">trustmodel train</text>
+  <text x="343" y="115" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">--base-model …</text>
+  <path d="M438 95H466" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="472" y="56" width="190" height="78" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="567" y="80" font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">Run directory</text>
+  <text x="567" y="99" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">adapter/  tokenizer/</text>
+  <text x="567" y="115" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">train_manifest.json</text>
+  <path d="M662 95H690" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="696" y="56" width="190" height="78" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="791" y="80" font-size="13" font-weight="600" text-anchor="middle" fill="#0f172a">Check</text>
+  <text x="791" y="99" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">trustmodel eval</text>
+  <text x="791" y="115" font-size="11" text-anchor="middle" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#475569">trustmodel ask</text>
+  <text x="24" y="172" font-size="13" font-weight="600" fill="#0f172a">Serve the run directory in one of three layouts</text>
+  <path d="M567 134V186M162 186H738" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M162 186V200" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M450 186V200" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M738 186V200" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="24" y="206" width="276" height="142" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="40" y="231" font-size="13" font-weight="600" fill="#1e3a8a">One process</text>
+  <text x="40" y="253" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">trustmodel serve &lt;snapshot&gt;</text>
+  <text x="40" y="269" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">  --run runs/smollm2-135m</text>
+  <text x="40" y="293" font-size="12" fill="#475569">retrieval, prompt and generation;</text>
+  <text x="40" y="309" font-size="12" fill="#475569">base model and adapter loaded here</text>
+  <rect x="312" y="206" width="276" height="142" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="328" y="231" font-size="13" font-weight="600" fill="#1e3a8a">Generation on a model server</text>
+  <text x="328" y="253" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">trustmodel serve &lt;snapshot&gt;</text>
+  <text x="328" y="269" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">  --run runs/smollm2-135m</text>
+  <text x="328" y="285" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">  --api-url http://…/v1</text>
+  <text x="328" y="309" font-size="12" fill="#475569">the server loads base + adapter;</text>
+  <text x="328" y="325" font-size="12" fill="#475569">no weights on this machine</text>
+  <rect x="600" y="206" width="276" height="142" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="616" y="231" font-size="13" font-weight="600" fill="#1e3a8a">Inside your application</text>
+  <text x="616" y="253" font-size="11" font-family="ui-monospace, 'Cascadia Mono', Consolas, monospace" fill="#0f172a">trustmodel.serve.Answerer</text>
+  <text x="616" y="277" font-size="12" fill="#475569">called from your Python handlers,</text>
+  <text x="616" y="293" font-size="12" fill="#475569">or a Node gateway in front of the</text>
+  <text x="616" y="309" font-size="12" fill="#475569">service: see examples/server</text>
+  <text x="24" y="378" font-size="12" fill="#475569">Every layout loads HuggingFaceTB/SmolLM2-135M-Instruct at commit 12fd25f77366: the one this run was trained on.</text>
+  <text x="24" y="396" font-size="12" fill="#475569">A server that loads no adapters takes one merged model directory: examples/server/python/merge.py.</text>
+</svg>
