@@ -2090,7 +2090,7 @@ requires-dist = [
     { name = "peft", marker = "extra == 'gpu'", specifier = ">=0.22.0" },
     { name = "safetensors", marker = "extra == 'cpu'", specifier = ">=0.8.0" },
     { name = "safetensors", marker = "extra == 'gpu'", specifier = ">=0.8.0" },
-    { name = "scalable-trust-pipeline", git = "https://github.com/dango0812/scalable-trust-pipeline?rev=b7e7b1551e05f4b926a43060d2c575499f5594e2" },
+    { name = "scalable-trust-pipeline", git = "https://github.com/dango0812/scalable-trust-pipeline?rev=9fff8e53aa8c2899c3d83c9aecc5797f647a6dfd" },
     { name = "torch", marker = "extra == 'cpu'", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "scalable-trust-model", extra = "cpu" } },
     { name = "torch", marker = "extra == 'gpu'", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cu132", conflict = { package = "scalable-trust-model", extra = "gpu" } },
     { name = "transformers", marker = "extra == 'cpu'", specifier = ">=5.24.0" },
@@ -2110,7 +2110,7 @@ dev = [
 [[package]]
 name = "scalable-trust-pipeline"
 version = "0.1.0"
-source = { git = "https://github.com/dango0812/scalable-trust-pipeline?rev=b7e7b1551e05f4b926a43060d2c575499f5594e2#b7e7b1551e05f4b926a43060d2c575499f5594e2" }
+source = { git = "https://github.com/dango0812/scalable-trust-pipeline?rev=9fff8e53aa8c2899c3d83c9aecc5797f647a6dfd#9fff8e53aa8c2899c3d83c9aecc5797f647a6dfd" }
 dependencies = [
     { name = "faiss-cpu" },
     { name = "numpy" },

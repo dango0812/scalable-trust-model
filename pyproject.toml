@@ -27,7 +27,7 @@ conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
 # The pipeline owns the lake formats (gold snapshots, token files, retrieval indexes), so
 # its own readers are used instead of copies. Pinned to a commit; move it to pick up a
 # format change, and the lockfile records exactly which pipeline the models were built on.
-scalable-trust-pipeline = { git = "https://github.com/dango0812/scalable-trust-pipeline", rev = "b7e7b1551e05f4b926a43060d2c575499f5594e2" }
+scalable-trust-pipeline = { git = "https://github.com/dango0812/scalable-trust-pipeline", rev = "9fff8e53aa8c2899c3d83c9aecc5797f647a6dfd" }
 torch = [
     { index = "pytorch-cpu", extra = "cpu" },
     { index = "pytorch-cu132", extra = "gpu" },
