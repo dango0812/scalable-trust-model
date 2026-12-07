@@ -6,21 +6,11 @@ Fine-tuning and evaluation of models on data from [scalable-trust-pipeline](http
 
 ![trustpipe makes a gold snapshot and its index, trustmodel train writes a run directory, eval and ask check it, and the run directory is served in one process, with a model server, or inside an application](./docs/flow.svg)
 
-| Command            | What it does                                                               |
-| ------------------ | -------------------------------------------------------------------------- |
-| `trustmodel train` | fine-tune a base model with LoRA on a gold snapshot                        |
-| `trustmodel eval`  | score answers, citations and abstentions on held-out questions             |
-| `trustmodel ask`   | answer questions through retrieval and a model, keeping every stage's data |
-| `trustmodel serve` | answer questions over HTTP, with the index and the model kept open         |
-
 ## Sample fine-tunes
 
-Five small base models, each trained for 100 steps on a laptop CPU on the
-[constitution sample](./examples/constitution) and scored on 30 questions it holds out.
-[examples](./examples) has what each run recorded, drawings of the model and of how to serve
-it, and server code in Python and Node. No weights are in git.
+Five models fine-tuned on the [constitution sample](./examples/constitution).
 
-![For each model, the share of right answers, of cited sources and of no-answer replies, for the base model and after 100 steps of training](./examples/results.svg)
+[![For each model, the share of right answers, of cited sources and of no-answer replies, for the base model and after 100 steps of training](./examples/results.svg)](./examples)
 
 ## Quick start
 

@@ -6,20 +6,11 @@
 
 ![trustpipe가 gold 스냅샷과 인덱스를 만들고, trustmodel train이 run 디렉터리를 쓰고, eval과 ask로 확인한 뒤, run 디렉터리를 한 프로세스에서, 모델 서버와 함께, 또는 애플리케이션 안에서 서빙합니다](./docs/flow.svg)
 
-| 명령               | 하는 일                                                          |
-| ------------------ | ---------------------------------------------------------------- |
-| `trustmodel train` | gold 스냅샷으로 베이스 모델을 LoRA 파인튜닝                       |
-| `trustmodel eval`  | 학습에 쓰지 않은 질문으로 답, 인용, "답 없음" 응답을 채점          |
-| `trustmodel ask`   | 검색과 모델을 거쳐 질문에 답하고, 단계마다 데이터를 기록          |
-| `trustmodel serve` | 인덱스와 모델을 열어 둔 채 HTTP로 질문에 답함                     |
-
 ## 샘플 파인튜닝
 
-작은 베이스 모델 다섯 개를 [헌법 샘플](./examples/constitution)로 노트북 CPU에서 100스텝씩 학습하고,
-학습에 쓰지 않은 질문 30개로 채점했습니다. [examples](./examples/README-ko_kr.md)에 실행마다 남긴
-기록, 모델과 서빙 방법의 그림, Python과 Node 서버 코드가 있습니다. 가중치는 git에 없습니다.
+[헌법 샘플](./examples/constitution)로 다섯 모델을 파인튜닝했습니다.
 
-![모델마다 베이스 모델과 100스텝 학습 후의 정답 비율, 출처 인용 비율, 답 없음 응답 비율](./examples/results.svg)
+[![모델마다 베이스 모델과 100스텝 학습 후의 정답 비율, 출처 인용 비율, 답 없음 응답 비율](./examples/results.svg)](./examples/README-ko_kr.md)
 
 ## 빠르게 시작하기
 
