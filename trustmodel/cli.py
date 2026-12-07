@@ -5,11 +5,17 @@ so runs can be compared and collected as metrics. Errors a user can fix (a snaps
 is not in the lake, token files that were not made, a setting out of range, a file that
 cannot be read, a loss that diverged) are printed as one line naming the fix, with exit
 status 2; any other error is a fault and keeps its traceback.
+
+Both streams are written in UTF-8 on every platform, so a program that reads the JSON line
+reads the same bytes everywhere. Reports and traces are files of UTF-8 with LF line endings
+for the same reason: the file a Windows machine writes is the file a Linux machine writes.
 """
 
 import argparse
 import dataclasses
+import io
 import json
+import sys
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -223,7 +229,7 @@ def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-    args.output.write_text(text, encoding="utf-8")
+    args.output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "command": "eval",
         "snapshot": args.snapshot,
@@ -274,7 +280,7 @@ def _ask(args: argparse.Namespace) -> dict[str, Any]:
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
-    args.output.write_text(text, encoding="utf-8")
+    args.output.write_text(text, encoding="utf-8", newline="\n")
     return {
         "command": "ask",
         "snapshot": args.snapshot,
@@ -291,7 +297,20 @@ COMMANDS: dict[str, Callable[[argparse.Namespace], dict[str, Any]]] = {
 }
 
 
+def _write_utf8() -> None:
+    """Make stdout and stderr UTF-8, whatever the platform would choose.
+
+    Windows gives a pipe or a file the ANSI code page of the machine. A question, an answer
+    or a path with a character outside it then fails the command at its last line, after
+    all the work is done, and a program that reads the JSON line as UTF-8 misreads the rest.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _write_utf8()
     parser = _parser()
     args = parser.parse_args(argv)
     started = time.perf_counter()
