@@ -1,0 +1,64 @@
+# Labels for workflows/labeler.yml: the part of the package a pull request touches, from the
+# files it changes, and its kind, from the type at the start of its branch name
+# (<type>/<description>).
+training:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "trustmodel/lora.py"
+          - "trustmodel/raft.py"
+          - "tests/test_lora.py"
+          - "tests/test_raft.py"
+evaluation:
+  - changed-files:
+      - any-glob-to-any-file: ["trustmodel/evaluate.py", "tests/test_evaluate.py"]
+retrieval:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "trustmodel/ask.py"
+          - "trustmodel/index.py"
+          - "trustmodel/prompt.py"
+          - "trustmodel/search.py"
+          - "trustmodel/snapshot.py"
+          - "tests/test_ask.py"
+          - "tests/test_index.py"
+          - "tests/test_prompt.py"
+          - "tests/test_snapshot.py"
+serving:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "trustmodel/serve.py"
+          - "trustmodel/service.py"
+          - "tests/test_serve.py"
+          - "tests/test_service.py"
+cli:
+  - changed-files:
+      - any-glob-to-any-file: ["trustmodel/cli.py", "trustmodel/__main__.py", "tests/test_cli.py"]
+samples:
+  - changed-files:
+      - any-glob-to-any-file: ["samples/**", "examples/**"]
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["pyproject.toml", "uv.lock"]
+
+feat:
+  - head-branch: ["^feat/"]
+fix:
+  - head-branch: ["^fix/"]
+perf:
+  - head-branch: ["^perf/"]
+refactor:
+  - head-branch: ["^refactor/"]
+test:
+  - head-branch: ["^test/"]
+docs:
+  - head-branch: ["^docs/"]
+build:
+  - head-branch: ["^build/", "^dependabot/uv/"]
+ci:
+  - head-branch: ["^ci/", "^dependabot/github_actions/"]
+chore:
+  - head-branch: ["^chore/"]
+revert:
+  - head-branch: ["^revert/"]
+style:
+  - head-branch: ["^style/"]
