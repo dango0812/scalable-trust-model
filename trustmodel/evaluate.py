@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from trustmodel.errors import InputError
-from trustmodel.lora import base_revision, default_device, dtype_for
+from trustmodel.lora import at_revision, base_revision, default_device, dtype_for, file_sha256
 from trustmodel.prompt import Source, no_answer, prompt_ids
 from trustmodel.raft import QAPair, RagExample
 
@@ -113,35 +113,58 @@ def metrics(outcomes: Sequence[Outcome]) -> dict[str, Any]:
     }
 
 
+def _check_files(directory: Path, files: dict[str, str], trained_on: str) -> None:
+    """Refuse a directory that does not hold the base model's recorded files."""
+    for name, digest in files.items():
+        path = directory / name
+        if not path.is_file():
+            raise InputError(f"{directory} is not {trained_on}: it has no {name}")
+        if file_sha256(path) != digest:
+            raise InputError(f"{directory} is not {trained_on}: its {name} differs")
+
+
 def load(
     base_model: str | None, run: Path | None, device: str | None = None
 ) -> tuple[Any, Any, dict[str, Any]]:
     """The model to evaluate, its tokenizer and what names it: a base model, or a run.
 
-    A training run is evaluated on top of the base it was trained on, and refused when that
-    base has changed since (another Hugging Face commit, other files in the directory).
+    A training run is loaded on the base it was trained on, at the revision its manifest
+    records: the same Hugging Face commit, whatever the model's repository holds by now, or
+    a directory with the same files.
+
+    ``base_model`` given together with a run says where that base is stored on this machine,
+    as a server keeps models elsewhere than the machine that trained: a mounted volume, an
+    image without the Hub cache. A directory is accepted when it holds the files the run
+    recorded, compared by their SHA-256, whatever else it holds and wherever it is.
     """
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    if (base_model is None) == (run is None):
-        raise InputError("evaluate either a base model or a training run")
+    if base_model is None and run is None:
+        raise InputError("name a base model, a training run, or a run and where its base is")
     trained: dict[str, Any] | None = None
     if run is not None:
         path = run / "train_manifest.json"
         if not path.is_file():
             raise InputError(f"{run} holds no finished training run (no train_manifest.json)")
         trained = json.loads(path.read_text(encoding="utf-8"))
-        base_model = str(trained["base_model"])
-    name = str(base_model)
-    revision = base_revision(name)
-    if trained is not None and trained["base_revision"] != revision:
-        raise InputError(
-            f"{run} was trained on {name} at {trained['base_revision']}, which is {revision} now"
-        )
+    name = str(base_model if base_model is not None or trained is None else trained["base_model"])
+    recorded = None if trained is None else str(trained["base_revision"])
+    files = None if trained is None else trained.get("base_files")
+    if trained is not None and files and base_model is not None and Path(name).is_dir():
+        _check_files(Path(name), files, f"{trained['base_model']} at {recorded}")
+        revision = str(recorded)
+    else:
+        revision = base_revision(name, recorded)
+        if trained is not None and revision != recorded:
+            raise InputError(
+                f"{run} was trained on {trained['base_model']} at {recorded}; {name} is {revision}"
+            )
     device = device or default_device()
-    tokenizer = AutoTokenizer.from_pretrained(name)
-    model: Any = AutoModelForCausalLM.from_pretrained(name, dtype=dtype_for(device))
+    # A directory holds one revision, the one just checked; a Hub model is asked for it.
+    pinned = {} if Path(name).is_dir() else at_revision(revision)
+    tokenizer = AutoTokenizer.from_pretrained(name, **pinned)
+    model: Any = AutoModelForCausalLM.from_pretrained(name, dtype=dtype_for(device), **pinned)
     if run is not None:
         model = PeftModel.from_pretrained(model, str(run / "adapter"))
     model.to(device)

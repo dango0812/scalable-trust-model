@@ -25,7 +25,7 @@ from trustpipe.lake.schema import TrustTier
 
 from trustmodel import ask, evaluate
 from trustmodel.errors import InputError
-from trustmodel.lora import TrainConfig, base_tokenizer_file, train
+from trustmodel.lora import TrainConfig, base_tokenizer_file, resumed_revision, train
 from trustmodel.prompt import prompt_ids
 from trustmodel.raft import answering_examples
 from trustmodel.search import search
@@ -49,6 +49,21 @@ _SETTINGS: tuple[tuple[str, type[int] | type[float], str], ...] = (
     ("log_every", int, "steps between log lines"),
     ("seed", int, "seed of data order, dropout and LoRA init"),
 )
+
+
+def _model_arguments(command: argparse.ArgumentParser) -> None:
+    """The model of eval and ask: a training run, a base model alone, or both."""
+    command.add_argument("--run", type=Path, help="a finished `trustmodel train` run directory")
+    command.add_argument(
+        "--base-model",
+        help="a base model to use alone (Hugging Face id or directory); with --run, where "
+        "that run's base model is stored on this machine",
+    )
+
+
+def _require_model(args: argparse.Namespace) -> None:
+    if args.run is None and args.base_model is None:
+        raise InputError("name the model with --run, --base-model or both")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -90,9 +105,7 @@ def _parser() -> argparse.ArgumentParser:
         "output and its scores; the base model alone is the baseline.",
     )
     check.add_argument("snapshot", help="gold snapshot id (printed by `trustpipe gold`)")
-    model = check.add_mutually_exclusive_group(required=True)
-    model.add_argument("--base-model", help="Hugging Face model id or local model directory")
-    model.add_argument("--run", type=Path, help="a finished `trustmodel train` run directory")
+    _model_arguments(check)
     check.add_argument("--qa", type=Path, required=True, help="held-out questions (JSON Lines)")
     check.add_argument("--output", type=Path, required=True, help="report file (JSON)")
     check.add_argument(
@@ -111,9 +124,7 @@ def _parser() -> argparse.ArgumentParser:
         "the passages with their source, trust tier and scores, the output, its citations.",
     )
     query.add_argument("snapshot", help="gold snapshot id (printed by `trustpipe gold`)")
-    asked = query.add_mutually_exclusive_group(required=True)
-    asked.add_argument("--base-model", help="Hugging Face model id or local model directory")
-    asked.add_argument("--run", type=Path, help="a finished `trustmodel train` run directory")
+    _model_arguments(query)
     query.add_argument(
         "--questions",
         type=Path,
@@ -149,9 +160,9 @@ def _train(args: argparse.Namespace) -> dict[str, Any]:
     data: dict[str, Any] = {"snapshot": args.snapshot, "tokens": None, "index": None, "qa": None}
     windows = None
     if args.qa is None or config.rag_ratio < 1:
-        tokens = open_tokens(
-            args.lake, args.snapshot, base_tokenizer_file(config.base_model), config.seq_len
-        )
+        # A resumed run reads the tokenizer of the commit it started on, like its weights.
+        tokenizer = base_tokenizer_file(config.base_model, resumed_revision(config))
+        tokens = open_tokens(args.lake, args.snapshot, tokenizer, config.seq_len)
         windows = tokens.windows
         data["tokens"] = {
             "manifest": tokens.manifest_key,
@@ -196,6 +207,7 @@ def _train(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
+    _require_model(args)
     if args.max_new_tokens < 1 or args.seed < 0:
         raise InputError("--max-new-tokens must be at least 1 and --seed at least 0")
     draws = [
@@ -240,6 +252,7 @@ def _evaluate(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _ask(args: argparse.Namespace) -> dict[str, Any]:
+    _require_model(args)
     if args.sources < 1 or args.max_new_tokens < 1:
         raise InputError("--sources and --max-new-tokens must be at least 1")
     text = args.questions.read_text(encoding="utf-8")

@@ -1,3 +1,4 @@
+import hashlib
 import itertools
 import json
 import math
@@ -6,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import Lake
+from conftest import Hub, Lake
 from corpus import MIRROR, PAGES, PRIMARY, QUESTION
 from hypothesis import given
 from hypothesis import strategies as st
@@ -19,10 +20,14 @@ from trustmodel.lora import (
     IGNORE,
     TrainConfig,
     _Batches,
+    at_revision,
+    base_files,
     base_revision,
     base_tokenizer_file,
     dtype_for,
     encode_example,
+    file_sha256,
+    resumed_revision,
     train,
 )
 from trustmodel.prompt import NO_ANSWER_EN, Source
@@ -44,7 +49,7 @@ def windows(built_lake: Lake, base_model: Path) -> TokenWindows:
     return open_tokens(built_lake.root, built_lake.snapshot, tokenizer, SEQ).windows
 
 
-def config(base_model: Path, out: Path, **overrides: Any) -> TrainConfig:
+def config(base_model: Path | str, out: Path, **overrides: Any) -> TrainConfig:
     settings: dict[str, Any] = {
         "steps": 4,
         "batch_size": 2,
@@ -102,6 +107,7 @@ def test_training_writes_an_adapter_logs_and_a_manifest(
     manifest = strict_json(out / "train_manifest.json")
     assert manifest["format"] == "trustmodel.training/1"
     assert manifest["base_revision"] == base_revision(str(base_model))
+    assert manifest["base_files"] == base_files(str(base_model))
     assert manifest["config"]["output_dir"] == str(out)
     assert manifest["config"]["seq_len"] == SEQ
     assert manifest["data"] == {
@@ -358,14 +364,83 @@ def test_a_base_model_is_named_by_its_commit_or_its_files(base_model: Path, tmp_
     assert base_revision(str(snapshot)) == commit
 
 
+def test_the_files_of_a_base_model_are_named_by_their_sha256(
+    base_model: Path, tmp_path: Path
+) -> None:
+    files = base_files(str(base_model))
+    assert {"config.json", "model.safetensors", "tokenizer.json"} <= set(files)
+    assert (
+        files["config.json"]
+        == hashlib.sha256((base_model / "config.json").read_bytes()).hexdigest()
+    )
+    assert file_sha256(base_model / "model.safetensors") == files["model.safetensors"]
+    local = tmp_path / "local"
+    shutil.copytree(base_model, local)
+    (local / "onnx").mkdir()  # only the files a model is loaded from: those at the top
+    (local / "onnx" / "model.onnx").write_bytes(b"another format")
+    assert base_files(str(local)) == files
+
+
 def test_a_changed_base_model_is_not_resumed(
-    tmp_path: Path, base_model: Path, windows: TokenWindows, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, base_model: Path, windows: TokenWindows
+) -> None:
+    local, out = tmp_path / "base", tmp_path / "run"
+    shutil.copytree(base_model, local)
+    train(config(local, out, steps=1), windows=windows)
+    assert train(config(local, out, steps=1), windows=windows).resumed_from == 1
+    (local / "README.md").write_text("Retrained weights.", encoding="utf-8")
+    with pytest.raises(InputError, match="holds a run with other settings or data"):
+        train(config(local, out, steps=1), windows=windows)
+
+
+def test_a_run_stays_on_the_commit_of_the_base_model_it_started_on(
+    tmp_path: Path, hub: Hub, base_model: Path, windows: TokenWindows
 ) -> None:
     out = tmp_path / "run"
-    train(config(base_model, out, steps=1), windows=windows)
-    monkeypatch.setattr(lora, "base_revision", lambda name: "f" * 40)  # a new commit upstream
+    train(config(hub.name, out, steps=2), windows=windows, examples=EXAMPLES)
+    assert strict_json(out / "run.json")["base_revision"] == hub.first
+    manifest = strict_json(out / "train_manifest.json")
+    assert manifest["base_revision"] == hub.first
+    assert manifest["base_files"] == base_files(str(hub.snapshot(hub.first)))
+    weights = adapter(out)
+
+    hub.release(hub.second)  # the repository of the base model gets a commit
+    assert base_revision(hub.name) == hub.second
+    assert base_revision(hub.name, hub.first) == hub.first
+    assert resumed_revision(config(hub.name, out, steps=2)) == hub.first
+    again = train(config(hub.name, out, steps=2), windows=windows, examples=EXAMPLES)
+    assert again.resumed_from == 2  # resumed, not refused as a run on another base
+    assert strict_json(out / "train_manifest.json")["base_revision"] == hub.first
+    assert all(bool((weights[k] == adapter(out)[k]).all()) for k in weights)
+
+    # A new run starts on the latest commit; nothing else resumes on a recorded one.
+    new = tmp_path / "new"
+    train(config(hub.name, new, steps=1), windows=windows)
+    manifest = strict_json(new / "train_manifest.json")
+    assert manifest["base_revision"] == hub.second
+    assert "README.md" in manifest["base_files"]
+    assert resumed_revision(config(hub.name, tmp_path / "none")) is None
+    unstarted = tmp_path / "unstarted"
+    unstarted.mkdir()
+    shutil.copy(out / "run.json", unstarted)  # a run that stopped before its first checkpoint
+    assert resumed_revision(config(hub.name, unstarted)) is None
+    assert resumed_revision(config(base_model, out)) is None  # the run of another base model
     with pytest.raises(InputError, match="holds a run with other settings or data"):
-        train(config(base_model, out, steps=1), windows=windows)
+        train(config(base_model, out, steps=2), windows=windows, examples=EXAMPLES)
+
+
+def test_a_recorded_revision_names_what_to_load(hub: Hub, base_model: Path) -> None:
+    assert at_revision(hub.first) == {"revision": hub.first}
+    assert at_revision(None) == at_revision(base_revision(str(base_model))) == {}
+    hub.release(hub.second)
+    assert base_tokenizer_file(hub.name) == hub.snapshot(hub.second) / "tokenizer.json"
+    recorded = base_tokenizer_file(hub.name, hub.first)
+    assert recorded == hub.snapshot(hub.first) / "tokenizer.json"
+    missing = "c" * 40  # a commit that is not on this machine, which is offline
+    with pytest.raises(InputError, match=f"cannot load org/tiny at {missing}: We couldn't connect"):
+        base_revision(hub.name, missing)
+    with pytest.raises(OSError, match="couldn't connect"):  # no commit to name: as it is
+        base_revision("org/absent")
 
 
 def test_gpus_with_bfloat16_train_in_it(monkeypatch: pytest.MonkeyPatch) -> None:

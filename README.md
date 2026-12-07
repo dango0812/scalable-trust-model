@@ -51,7 +51,7 @@ A run directory holds:
 | --------------------- | --------------------------------------------------------------------- |
 | `adapter/`            | the LoRA adapter, loadable with peft, vLLM or TGI on top of the base  |
 | `tokenizer/`          | the base model's tokenizer                                            |
-| `train_manifest.json` | settings, data (snapshot, token files, index, question file SHA-256), result and versions; written last, so it marks a finished run |
+| `train_manifest.json` | settings, data (snapshot, token files, index, question file SHA-256), the base model's commit and the SHA-256 of its files, result and versions; written last, so it marks a finished run |
 | `train_log.jsonl`     | loss, learning rate, tokens and throughput every `--log-every` steps  |
 | `checkpoints/`        | the two latest checkpoints                                            |
 | `run.json`            | what the weights depend on                                            |
@@ -59,6 +59,10 @@ A run directory holds:
 Running the same command again resumes from the latest checkpoint with the batches, dropout
 and learning rates an uninterrupted run would have used (on CPU, the weights match bit for bit).
 A directory is only resumed with the same settings, data and base model.
+
+A run stays on the commit of the base model it started on. The repository of a public model
+keeps getting commits, a corrected README among them; resuming, `eval` and `ask` load the
+recorded commit, not the latest, so a run is never mistaken for one on another base.
 
 ## Evaluation and tracing
 
@@ -75,6 +79,18 @@ scored on abstaining. `ask` runs the system as it would serve. The embedding mod
 index retrieves passages, and the language model answers from them. The trace keeps each
 passage's source, trust tier and scores, the output, and what it cites. Decoding is greedy,
 so reports are reproducible.
+
+`--run` loads the base model the run was trained on, at the commit it recorded. A machine
+that keeps the base elsewhere (a server's model volume, an image without the Hugging Face
+cache) names that directory too:
+
+```sh
+uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --base-model /models/qwen-0.5b \
+  --questions questions.jsonl --output trace.json
+```
+
+The directory is accepted when it holds the files the run recorded, compared by SHA-256, so
+an adapter is never applied to other weights.
 
 Retrieval loads faiss and training PyTorch. On macOS the two cannot share a process, so the
 index is searched in a separate process, and queries are embedded beforehand in this one.

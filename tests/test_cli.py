@@ -2,13 +2,14 @@ import hashlib
 import io
 import json
 import runpy
+import shutil
 import sys
 from argparse import Namespace
 from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import EOS, Lake
+from conftest import EOS, Hub, Lake
 from corpus import PRIMARY, QUESTION
 from trustpipe.gold.tokens import tokenizer_id
 
@@ -99,6 +100,34 @@ def test_train_on_one_kind_of_data(
     assert (answering["answering_examples"], answering["token_windows"]) == (3, 0)
     manifest = json.loads((tmp_path / "a" / "train_manifest.json").read_text(encoding="utf-8"))
     assert manifest["data"]["tokens"] is None
+
+
+def test_a_run_outlives_a_commit_to_its_base_model(
+    built_lake: Lake, hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "run"
+    lake = ["--lake", str(built_lake.root)]
+    train = [*lake, "train", built_lake.snapshot, "--base-model", hub.name, "--output", str(out)]
+    assert run(capsys, *train, *SMALL)["resumed_from"] == 0
+    hub.release(hub.second)
+    # The same command resumes: the tokenizer and the weights of the commit it started on.
+    assert run(capsys, *train, *SMALL)["resumed_from"] == 2
+    manifest = json.loads((out / "train_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["base_revision"] == hub.first
+    # The run answers as trained, also on a copy of its base in a directory of a server.
+    questions = tmp_path / "questions.jsonl"
+    questions.write_text(json.dumps({"question": QUESTION}), encoding="utf-8")
+    ask = [*lake, "ask", built_lake.snapshot, "--run", str(out), "--questions", str(questions)]
+    ask += ["--output", str(tmp_path / "trace.json"), "--sources", "1", "--max-new-tokens", "2"]
+    ask += ["--device", "cpu"]
+    assert run(capsys, *ask)["base_revision"] == hub.first
+    volume = tmp_path / "volume"
+    shutil.copytree(hub.snapshot(hub.first), volume)
+    stored = run(capsys, *ask, "--base-model", str(volume))
+    assert (stored["base_model"], stored["base_revision"]) == (str(volume), hub.first)
+    assert "name the model with --run, --base-model or both" in refused(
+        capsys, *lake, "ask", built_lake.snapshot, "--questions", str(questions), "--output", "o"
+    )
 
 
 def test_errors_a_user_can_fix_are_one_line(

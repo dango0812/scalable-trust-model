@@ -1,15 +1,17 @@
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import EOS, Lake
+from conftest import EOS, Hub, Lake
 from corpus import PRIMARY, QUESTION
 
 from trustmodel.cli import main
 from trustmodel.errors import InputError
 from trustmodel.evaluate import Case, cases, generate, load, metrics, score
+from trustmodel.lora import TrainConfig, _load_model, _save_adapter, base_files, base_revision
 from trustmodel.prompt import NO_ANSWER_EN, NO_ANSWER_KO, Source
 from trustmodel.raft import QAPair, RagExample
 
@@ -90,42 +92,95 @@ def test_every_question_is_asked_with_and_without_its_passage() -> None:
         cases([pair, pair], [shown], [withheld])
 
 
-def finished_run(base_model: Path, out: Path, manifest: dict[str, Any]) -> Path:
-    """A run directory holding an untrained adapter and the given manifest."""
-    from trustmodel.lora import TrainConfig, _load_model
-
-    _, model = _load_model(TrainConfig(str(base_model), out, lora_r=4), "cpu")
-    model.save_pretrained(out / "adapter")
-    (out / "train_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+def finished_run(base: Path | str, out: Path, **manifest: Any) -> Path:
+    """A run directory holding an untrained adapter and the manifest of a run on ``base``."""
+    name = str(base)
+    _, model = _load_model(TrainConfig(name, out, lora_r=4), "cpu")
+    _save_adapter(model, out / "adapter")
+    recorded = {
+        "base_model": name,
+        "base_revision": base_revision(name),
+        "base_files": base_files(name),
+        **manifest,
+    }
+    (out / "train_manifest.json").write_text(json.dumps(recorded), encoding="utf-8")
     return out
 
 
 def test_a_model_is_loaded_as_a_base_or_as_a_run_on_its_base(
     base_model: Path, tmp_path: Path
 ) -> None:
-    from trustmodel.lora import base_revision
-
-    with pytest.raises(InputError, match="either a base model or a training run"):
+    with pytest.raises(InputError, match="name a base model, a training run, or a run and where"):
         load(None, None)
-    with pytest.raises(InputError, match="either a base model or a training run"):
-        load(str(base_model), tmp_path)
-    with pytest.raises(InputError, match="holds no finished training run"):
-        load(None, tmp_path)
+    for base in (None, str(base_model)):
+        with pytest.raises(InputError, match="holds no finished training run"):
+            load(base, tmp_path)
     revision = base_revision(str(base_model))
-    run = finished_run(
-        base_model, tmp_path / "run", {"base_model": str(base_model), "base_revision": revision}
-    )
+    run = finished_run(base_model, tmp_path / "run")
     model, tokenizer, context = load(None, run, "cpu")
     assert context == {"base_model": str(base_model), "base_revision": revision, "run": str(run)}
     assert hasattr(model, "peft_config")
     assert tokenizer.eos_token == EOS
     _, _, alone = load(str(base_model), None)
-    assert alone["run"] is None
-    moved = finished_run(
-        base_model, tmp_path / "moved", {"base_model": str(base_model), "base_revision": "x"}
-    )
-    with pytest.raises(InputError, match=re.escape(f"was trained on {base_model} at x, which is")):
-        load(None, moved)
+    assert (alone["run"], alone["base_revision"]) == (None, revision)
+    changed = finished_run(base_model, tmp_path / "changed", base_revision="sha256:0")
+    refused = f"was trained on {base_model} at sha256:0; {base_model} is {revision}"
+    with pytest.raises(InputError, match=re.escape(refused)):
+        load(None, changed)
+
+
+def test_a_run_is_loaded_on_its_base_wherever_that_is_stored(
+    base_model: Path, tmp_path: Path
+) -> None:
+    run = finished_run(base_model, tmp_path / "run")
+    revision = base_revision(str(base_model))
+    # The server's copy: another path, and a file the training machine never had.
+    volume = tmp_path / "models" / "tiny"
+    shutil.copytree(base_model, volume)
+    (volume / "NOTICE").write_text("Copied by the operator.", encoding="utf-8")
+    model, _, context = load(str(volume), run, "cpu")
+    assert context == {"base_model": str(volume), "base_revision": revision, "run": str(run)}
+    assert hasattr(model, "peft_config")
+    trained_on = re.escape(f"{volume} is not {base_model} at {revision}: ")
+    (volume / "tokenizer.json").rename(volume / "tokenizer.old")
+    with pytest.raises(InputError, match=trained_on + "it has no tokenizer.json"):
+        load(str(volume), run)
+    (volume / "tokenizer.old").rename(volume / "tokenizer.json")
+    with (volume / "model.safetensors").open("ab") as weights:
+        weights.write(b"\n")
+    with pytest.raises(InputError, match=trained_on + "its model.safetensors differs"):
+        load(str(volume), run)
+    # A run from before the files were recorded is held to the revision of the directory.
+    older = finished_run(base_model, tmp_path / "older", base_files=None)
+    assert load(str(base_model), older, "cpu")[2]["base_revision"] == revision
+    with pytest.raises(InputError, match=re.escape(f"at {revision}; {volume} is sha256:")):
+        load(str(volume), older)
+
+
+def test_a_run_is_loaded_on_the_commit_it_was_trained_on(hub: Hub, tmp_path: Path) -> None:
+    run = finished_run(hub.name, tmp_path / "run")
+    hub.release(hub.second)  # the repository of the base model gets a commit
+    _, _, context = load(None, run, "cpu")
+    assert context == {"base_model": hub.name, "base_revision": hub.first, "run": str(run)}
+    assert load(hub.name, None, "cpu")[2]["base_revision"] == hub.second  # alone: the latest
+    assert load(hub.name, run, "cpu")[2]["base_revision"] == hub.first
+    # Where the base is stored: a directory of the Hub cache, or a copy of one anywhere.
+    volume = tmp_path / "volume"
+    shutil.copytree(hub.snapshot(hub.first), volume)
+    for directory in (hub.snapshot(hub.first), volume):
+        _, _, stored = load(str(directory), run, "cpu")
+        assert stored == {**context, "base_model": str(directory)}
+    # A run from before the files were recorded: the directory is known by its commit only.
+    older = finished_run(hub.name, tmp_path / "older", base_revision=hub.first, base_files=None)
+    assert load(str(hub.snapshot(hub.first)), older, "cpu")[2]["base_revision"] == hub.first
+    latest = hub.snapshot(hub.second)
+    refused = f"was trained on org/tiny at {hub.first}; {latest} is {hub.second}"
+    with pytest.raises(InputError, match=re.escape(refused)):
+        load(str(latest), older)
+    # The commit is gone from this machine: the error names it.
+    shutil.rmtree(hub.snapshot(hub.first))
+    with pytest.raises(InputError, match=f"cannot load org/tiny at {hub.first}"):
+        load(None, run)
 
 
 def test_outputs_are_generated_greedily_for_every_case(base_model: Path) -> None:
@@ -191,6 +246,9 @@ def test_eval_reports_the_base_model_and_a_trained_run(
     with pytest.raises(SystemExit):
         main([*lake, "eval", built_lake.snapshot, "--run", str(run), "--output", "o"])
     assert "--qa" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main([*lake, "eval", built_lake.snapshot, "--qa", str(qa), "--output", "o"])
+    assert "name the model with --run, --base-model or both" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         main([*lake, "eval", "s", "--run", "r", "--qa", "q", "--output", "o", "--seed", "-1"])
     assert "--max-new-tokens must be at least 1 and --seed at least 0" in capsys.readouterr().err
