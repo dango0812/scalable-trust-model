@@ -126,13 +126,17 @@ def find_index(root: Path, snapshot: str) -> Path:
     return found[0][0]
 
 
-def index_manifest(directory: Path, snapshot: str) -> dict[str, Any]:
-    """The manifest of an index directory, refused unless it was built from the snapshot."""
+def index_manifest(directory: Path, snapshot: str | None) -> dict[str, Any]:
+    """The manifest of an index directory, refused unless it was built from the snapshot.
+
+    Without a snapshot the index is taken as it is: a server that is handed an index
+    directory serves the snapshot that directory was built from.
+    """
     path = directory / "manifest.json"
     if not path.is_file():
         raise SnapshotError(f"{directory} is not a retrieval index (no manifest.json)")
     manifest = read_json(path)
-    if manifest["snapshot"] != snapshot:
+    if snapshot is not None and manifest["snapshot"] != snapshot:
         raise SnapshotError(
             f"the index in {directory} was built from snapshot {manifest['snapshot']}, "
             f"not {snapshot}"

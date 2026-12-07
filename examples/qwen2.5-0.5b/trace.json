@@ -1,0 +1,1534 @@
+{
+  "format": "trustmodel.trace/1",
+  "snapshot": "6bbf519adcf979c9",
+  "index": {
+    "index_id": "012ce97cf1f2d833",
+    "embedder": "{\"dimensions\":384,\"kind\":\"transformer\",\"model\":\"intfloat/multilingual-e5-small\",\"passage_prefix\":\"passage: \",\"query_prefix\":\"query: \",\"revision\":\"local\"}"
+  },
+  "model": {
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "run": "runs\\qwen2.5-0.5b"
+  },
+  "settings": {
+    "sources": 2,
+    "min_tier": null,
+    "max_new_tokens": 48
+  },
+  "summary": {
+    "questions": 30,
+    "cited": 26,
+    "abstained": 4,
+    "expected_source_retrieved": 30,
+    "expected_source_cited": 24,
+    "expected_answer_given": 21
+  },
+  "questions": [
+    {
+      "question": "현행 헌법 전문에 따르면 대한민국임시정부는 무엇으로 건립되었나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:92259d7ac06ee0e904ee50943e25e99a3265e356964138fc7abc574d0c45b25c",
+            "score": 0.03278688524590164,
+            "cosine": 0.8754888772964478,
+            "bm25": 18.213780049341945,
+            "text": "유구한 역사와 전통에 빛나는 우리 대한국민은 3ㆍ1운동으로 건립된 대한민국임시정부의 법통과 불의에 항거한 4ㆍ19민주이념을 계승하고, 조국의 민주개혁과 평화적 통일의 사명에 입각하여 정의ㆍ인도와 동포애로써 민족의 단결을 공고히 하고, 모든 사회적 폐습과 불의를 타파하며, 자율과 조화를 바탕으로 자유민주적 기본질서를 더욱 확고히 하여 정치ㆍ경제ㆍ사회ㆍ문화의 모든 영역에 있어서 각인의 기회를 균등히 하고, 능력을 최고도로 발휘하게 하며, 자유와 권리에 따르는 책임과 의무를 완수하게 하여, 안으로는 국민생활의 균등한 향상을 기하고 밖으로는 항구적인 세계평화와 인류공영에 이바지함으로써 우리들과 우리들의 자손의 안전과 자유와 행복을 영원히 확보할 것을 다짐하면서 1948년 7월 12일에 제정되고 8차에 걸쳐 개정된 헌법을 이제 국회의 의결을 거쳐 국민투표에 의하여 개정한다.\n1987년 10월 29일"
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0db16d00c8c2a60af9e5756f6fb57958658682f3d653526d852c8e584e3a1c3f",
+            "score": 0.03225806451612903,
+            "cosine": 0.8088297843933105,
+            "bm25": 13.177339523413112,
+            "text": "제1조 ①대한민국은 민주공화국이다.\n②대한민국의 주권은 국민에게 있고, 모든 권력은 국민으로부터 나온다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 519,
+        "output": "제공된 출처에서 답을 찾을 수 없습니다."
+      },
+      "answer": {
+        "citations": [],
+        "unshown_citations": [],
+        "abstained": true
+      },
+      "expected": {
+        "answer": "3ㆍ1운동",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95",
+        "retrieved": true,
+        "cited": false,
+        "answered": false
+      }
+    },
+    {
+      "question": "헌법상 대한민국의 국가 형태는 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0db16d00c8c2a60af9e5756f6fb57958658682f3d653526d852c8e584e3a1c3f",
+            "score": 0.03252247488101534,
+            "cosine": 0.8419126868247986,
+            "bm25": 15.259834415387651,
+            "text": "제1조 ①대한민국은 민주공화국이다.\n②대한민국의 주권은 국민에게 있고, 모든 권력은 국민으로부터 나온다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0092c82079570aa6bb422fdf3905fa73c94082bbaa3ddbd8be68e18683f7ec8e",
+            "score": 0.031746031746031744,
+            "cosine": 0.8298172950744629,
+            "bm25": 14.192758320525591,
+            "text": "제2조 ①대한민국의 국민이 되는 요건은 법률로 정한다.\n②국가는 법률이 정하는 바에 의하여 재외국민을 보호할 의무를 진다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 238,
+        "output": "민주공화국 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "민주공화국",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "헌법이 정한 대한민국의 영토는 어디인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C3%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:b00e5422fd951945f3ebdc0c42688d54ba22eb41d41481ed81551decbcefc842",
+            "score": 0.03278688524590164,
+            "cosine": 0.8486285209655762,
+            "bm25": 26.867352954913237,
+            "text": "제3조 대한민국의 영토는 한반도와 그 부속도서로 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0db16d00c8c2a60af9e5756f6fb57958658682f3d653526d852c8e584e3a1c3f",
+            "score": 0.03200204813108039,
+            "cosine": 0.8097225427627563,
+            "bm25": 15.259834415387651,
+            "text": "제1조 ①대한민국은 민주공화국이다.\n②대한민국의 주권은 국민에게 있고, 모든 권력은 국민으로부터 나온다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 213,
+        "output": "한반도와 그 부속도서 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C3%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "한반도와 그 부속도서",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C3%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "정당의 목적이나 활동이 민주적 기본질서에 위배될 때 정부는 어디에 그 해산을 제소할 수 있나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0b409ea621466aeeffe3153414e5ff38081ac66c78e6d300ce5a0f361c1267d8",
+            "score": 0.03278688524590164,
+            "cosine": 0.8790639638900757,
+            "bm25": 68.85182611269968,
+            "text": "제8조 ①정당의 설립은 자유이며, 복수정당제는 보장된다.\n②정당은 그 목적ㆍ조직과 활동이 민주적이어야 하며, 국민의 정치적 의사형성에 참여하는데 필요한 조직을 가져야 한다.\n③정당은 법률이 정하는 바에 의하여 국가의 보호를 받으며, 국가는 법률이 정하는 바에 의하여 정당운영에 필요한 자금을 보조할 수 있다.\n④정당의 목적이나 활동이 민주적 기본질서에 위배될 때에는 정부는 헌법재판소에 그 해산을 제소할 수 있고, 정당은 헌법재판소의 심판에 의하여 해산된다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C52%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:80b0994ff04d3cb4a6c99fe3ebb781fd9ba731d00406f9e0008571fb9c0dff0a",
+            "score": 0.03128054740957967,
+            "cosine": 0.8358153104782104,
+            "bm25": 8.752517666353077,
+            "text": "제52조 국회의원과 정부는 법률안을 제출할 수 있다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 362,
+        "output": "헌법재판소 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "헌법재판소",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C8%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "헌법 제10조에 따라 모든 국민이 가지는 권리는 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ca1947f0bcf7727aec7769b39fbc661ece492b5f4047acc477105992861f9f7c",
+            "score": 0.03278688524590164,
+            "cosine": 0.8930857181549072,
+            "bm25": 21.453269477282653,
+            "text": "제10조 모든 국민은 인간으로서의 존엄과 가치를 가지며, 행복을 추구할 권리를 가진다. 국가는 개인이 가지는 불가침의 기본적 인권을 확인하고 이를 보장할 의무를 진다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C35%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:cf2cbda6a3ae3bcc2f73da0088a16803aad55a92fc14f876273993d6ad6a9f86",
+            "score": 0.03200204813108039,
+            "cosine": 0.8540470004081726,
+            "bm25": 12.998705895793124,
+            "text": "제35조 ①모든 국민은 건강하고 쾌적한 환경에서 생활할 권리를 가지며, 국가와 국민은 환경보전을 위하여 노력하여야 한다.\n②환경권의 내용과 행사에 관하여는 법률로 정한다.\n③국가는 주택개발정책등을 통하여 모든 국민이 쾌적한 주거생활을 할 수 있도록 노력하여야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 302,
+        "output": "인생의 존엄과 가치 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "행복을 추구할 권리",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": false
+      }
+    },
+    {
+      "question": "체포 또는 구속을 당한 사람은 즉시 누구의 조력을 받을 권리를 가지나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:31c4cb80a377f860b9805798b9d22081949f2144c9ba2ab69d9d651904be37b7",
+            "score": 0.03278688524590164,
+            "cosine": 0.869477391242981,
+            "bm25": 34.90954313444037,
+            "text": "제12조 ①모든 국민은 신체의 자유를 가진다. 누구든지 법률에 의하지 아니하고는 체포ㆍ구속ㆍ압수ㆍ수색 또는 심문을 받지 아니하며, 법률과 적법한 절차에 의하지 아니하고는 처벌ㆍ보안처분 또는 강제노역을 받지 아니한다.\n②모든 국민은 고문을 받지 아니하며, 형사상 자기에게 불리한 진술을 강요당하지 아니한다.\n③체포ㆍ구속ㆍ압수 또는 수색을 할 때에는 적법한 절차에 따라 검사의 신청에 의하여 법관이 발부한 영장을 제시하여야 한다. 다만, 현행범인인 경우와 장기 3년 이상의 형에 해당하는 죄를 범하고 도피 또는 증거인멸의 염려가 있을 때에는 사후에 영장을 청구할 수 있다.\n④누구든지 체포 또는 구속을 당한 때에는 즉시 변호인의 조력을 받을 권리를 가진다. 다만, 형사피고인이 스스로 변호인을 구할 수 없을 때에는 법률이 정하는 바에 의하여 국가가 변호인을 붙인다.\n⑤누구든지 체포 또는 구속의 이유와 변호인의 조력을 받을 권리가 있음을 고지받지 아니하고는 체포 또는 구속을 당하지 아니한다. 체포 또는 구속을 당한 자의 가족등 법률이 정하는 자에게는 그 이유와 일시ㆍ장소가 지체없이 통지되어야 한다.\n⑥누구든지 체포 또는 구속을 당한 때에는 적부의 심사를 법원에 청구할 권리를 가진다.\n⑦피고인의 자백이 고문ㆍ폭행ㆍ협박ㆍ구속의 부당한 장기화 또는 기망 기타의 방법에 의하여 자의로 진술된 것이 아니라고 인정될 때 또는 정식재판에 있어서 피고인의 자백이 그에게 불리한 유일한 증거일 때에는 이를 유죄의 증거로 삼거나 이를 이유로 처벌할 수 없다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:fcd9f0df7c81b75263d4b7b4262820f7f4ebecc0a4b670efd48ea75752190a48",
+            "score": 0.03225806451612903,
+            "cosine": 0.841403603553772,
+            "bm25": 12.404775561952178,
+            "text": "제27조 ①모든 국민은 헌법과 법률이 정한 법관에 의하여 법률에 의한 재판을 받을 권리를 가진다.\n②군인 또는 군무원이 아닌 국민은 대한민국의 영역 안에서는 중대한 군사상 기밀ㆍ초병ㆍ초소ㆍ유독음식물공급ㆍ포로ㆍ군용물에 관한 죄중 법률이 정한 경우와 비상계엄이 선포된 경우를 제외하고는 군사법원의 재판을 받지 아니한다.\n③모든 국민은 신속한 재판을 받을 권리를 가진다. 형사피고인은 상당한 이유가 없는 한 지체없이 공개재판을 받을 권리를 가진다.\n④형사피고인은 유죄의 판결이 확정될 때까지는 무죄로 추정된다.\n⑤형사피해자는 법률이 정하는 바에 의하여 당해 사건의 재판절차에서 진술할 수 있다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 893,
+        "output": "대법관 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "변호인",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": false
+      }
+    },
+    {
+      "question": "헌법 제20조에 따르면 인정되지 아니하는 것은 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C20%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:e557e3bcd2208c72cad55ede3d4991133dfb551c71673ee12c2e636bb11894e2",
+            "score": 0.03278688524590164,
+            "cosine": 0.8609603047370911,
+            "bm25": 25.62028526123939,
+            "text": "제20조 ①모든 국민은 종교의 자유를 가진다.\n②국교는 인정되지 아니하며, 종교와 정치는 분리된다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:aeb47f19a248f24dcf3fcbcdf68beee3c6d3a80bf1165edb0c601129932601fa",
+            "score": 0.03149801587301587,
+            "cosine": 0.8188061118125916,
+            "bm25": 9.126973099440859,
+            "text": "제21조 ①모든 국민은 언론ㆍ출판의 자유와 집회ㆍ결사의 자유를 가진다.\n②언론ㆍ출판에 대한 허가나 검열과 집회ㆍ결사에 대한 허가는 인정되지 아니한다.\n③통신ㆍ방송의 시설기준과 신문의 기능을 보장하기 위하여 필요한 사항은 법률로 정한다.\n④언론ㆍ출판은 타인의 명예나 권리 또는 공중도덕이나 사회윤리를 침해하여서는 아니된다. 언론ㆍ출판이 타인의 명예나 권리를 침해한 때에는 피해자는 이에 대한 피해의 배상을 청구할 수 있다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 356,
+        "output": "국교 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C20%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "국교",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C20%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "언론ㆍ출판에 대하여 허가와 함께 인정되지 아니하는 것은 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:aeb47f19a248f24dcf3fcbcdf68beee3c6d3a80bf1165edb0c601129932601fa",
+            "score": 0.03278688524590164,
+            "cosine": 0.8689562082290649,
+            "bm25": 38.840484037098605,
+            "text": "제21조 ①모든 국민은 언론ㆍ출판의 자유와 집회ㆍ결사의 자유를 가진다.\n②언론ㆍ출판에 대한 허가나 검열과 집회ㆍ결사에 대한 허가는 인정되지 아니한다.\n③통신ㆍ방송의 시설기준과 신문의 기능을 보장하기 위하여 필요한 사항은 법률로 정한다.\n④언론ㆍ출판은 타인의 명예나 권리 또는 공중도덕이나 사회윤리를 침해하여서는 아니된다. 언론ㆍ출판이 타인의 명예나 권리를 침해한 때에는 피해자는 이에 대한 피해의 배상을 청구할 수 있다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:06692a6f8926fbc06d8e64c166d3d152b752ce2162ea1924242d6971f790899a",
+            "score": 0.03125763125763126,
+            "cosine": 0.7984052896499634,
+            "bm25": 12.148363194819957,
+            "text": "제77조 ①대통령은 전시ㆍ사변 또는 이에 준하는 국가비상사태에 있어서 병력으로써 군사상의 필요에 응하거나 공공의 안녕질서를 유지할 필요가 있을 때에는 법률이 정하는 바에 의하여 계엄을 선포할 수 있다.\n②계엄은 비상계엄과 경비계엄으로 한다.\n③비상계엄이 선포된 때에는 법률이 정하는 바에 의하여 영장제도, 언론ㆍ출판ㆍ집회ㆍ결사의 자유, 정부나 법원의 권한에 관하여 특별한 조치를 할 수 있다.\n④계엄을 선포한 때에는 대통령은 지체없이 국회에 통고하여야 한다.\n⑤국회가 재적의원 과반수의 찬성으로 계엄의 해제를 요구한 때에는 대통령은 이를 해제하여야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 533,
+        "output": "허가는 검열과 집회ㆍ결사의 자유 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "검열",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "형사피고인은 언제까지 무죄로 추정되나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:fcd9f0df7c81b75263d4b7b4262820f7f4ebecc0a4b670efd48ea75752190a48",
+            "score": 0.03278688524590164,
+            "cosine": 0.8399172425270081,
+            "bm25": 28.453488823183672,
+            "text": "제27조 ①모든 국민은 헌법과 법률이 정한 법관에 의하여 법률에 의한 재판을 받을 권리를 가진다.\n②군인 또는 군무원이 아닌 국민은 대한민국의 영역 안에서는 중대한 군사상 기밀ㆍ초병ㆍ초소ㆍ유독음식물공급ㆍ포로ㆍ군용물에 관한 죄중 법률이 정한 경우와 비상계엄이 선포된 경우를 제외하고는 군사법원의 재판을 받지 아니한다.\n③모든 국민은 신속한 재판을 받을 권리를 가진다. 형사피고인은 상당한 이유가 없는 한 지체없이 공개재판을 받을 권리를 가진다.\n④형사피고인은 유죄의 판결이 확정될 때까지는 무죄로 추정된다.\n⑤형사피해자는 법률이 정하는 바에 의하여 당해 사건의 재판절차에서 진술할 수 있다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:31c4cb80a377f860b9805798b9d22081949f2144c9ba2ab69d9d651904be37b7",
+            "score": 0.03200204813108039,
+            "cosine": 0.8387924432754517,
+            "bm25": 9.181543926541732,
+            "text": "제12조 ①모든 국민은 신체의 자유를 가진다. 누구든지 법률에 의하지 아니하고는 체포ㆍ구속ㆍ압수ㆍ수색 또는 심문을 받지 아니하며, 법률과 적법한 절차에 의하지 아니하고는 처벌ㆍ보안처분 또는 강제노역을 받지 아니한다.\n②모든 국민은 고문을 받지 아니하며, 형사상 자기에게 불리한 진술을 강요당하지 아니한다.\n③체포ㆍ구속ㆍ압수 또는 수색을 할 때에는 적법한 절차에 따라 검사의 신청에 의하여 법관이 발부한 영장을 제시하여야 한다. 다만, 현행범인인 경우와 장기 3년 이상의 형에 해당하는 죄를 범하고 도피 또는 증거인멸의 염려가 있을 때에는 사후에 영장을 청구할 수 있다.\n④누구든지 체포 또는 구속을 당한 때에는 즉시 변호인의 조력을 받을 권리를 가진다. 다만, 형사피고인이 스스로 변호인을 구할 수 없을 때에는 법률이 정하는 바에 의하여 국가가 변호인을 붙인다.\n⑤누구든지 체포 또는 구속의 이유와 변호인의 조력을 받을 권리가 있음을 고지받지 아니하고는 체포 또는 구속을 당하지 아니한다. 체포 또는 구속을 당한 자의 가족등 법률이 정하는 자에게는 그 이유와 일시ㆍ장소가 지체없이 통지되어야 한다.\n⑥누구든지 체포 또는 구속을 당한 때에는 적부의 심사를 법원에 청구할 권리를 가진다.\n⑦피고인의 자백이 고문ㆍ폭행ㆍ협박ㆍ구속의 부당한 장기화 또는 기망 기타의 방법에 의하여 자의로 진술된 것이 아니라고 인정될 때 또는 정식재판에 있어서 피고인의 자백이 그에게 불리한 유일한 증거일 때에는 이를 유죄의 증거로 삼거나 이를 이유로 처벌할 수 없다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 886,
+        "output": "무죄 [2]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "유죄의 판결이 확정될 때까지",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0",
+        "retrieved": true,
+        "cited": false,
+        "answered": false
+      }
+    },
+    {
+      "question": "헌법상 의무교육은 어떻게 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C31%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:e271f61556e10e1359ec8bc07b6885ee4a72aada9391b01cc37f9da5738dfc20",
+            "score": 0.03278688524590164,
+            "cosine": 0.8650921583175659,
+            "bm25": 17.177284828728286,
+            "text": "제31조 ①모든 국민은 능력에 따라 균등하게 교육을 받을 권리를 가진다.\n②모든 국민은 그 보호하는 자녀에게 적어도 초등교육과 법률이 정하는 교육을 받게 할 의무를 진다.\n③의무교육은 무상으로 한다.\n④교육의 자주성ㆍ전문성ㆍ정치적 중립성 및 대학의 자율성은 법률이 정하는 바에 의하여 보장된다.\n⑤국가는 평생교육을 진흥하여야 한다.\n⑥학교교육 및 평생교육을 포함한 교육제도와 그 운영, 교육재정 및 교원의 지위에 관한 기본적인 사항은 법률로 정한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C39%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0bb5ee3b5fae5a1412c59a90ecbaca0d97e3ca5b956b035e44b2bd9254ead451",
+            "score": 0.029910714285714284,
+            "cosine": 0.80696702003479,
+            "bm25": 3.3512392608490855,
+            "text": "제39조 ①모든 국민은 법률이 정하는 바에 의하여 국방의 의무를 진다.\n②누구든지 병역의무의 이행으로 인하여 불이익한 처우를 받지 아니한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 369,
+        "output": "무상 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C31%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "무상",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C31%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국가가 법률이 정하는 바에 의하여 시행하여야 하는 임금 제도는 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C32%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:6032d38fb54a45869b553677c0730d1f160992a10df0769b2197ec4180e1eefc",
+            "score": 0.03278688524590164,
+            "cosine": 0.8528193831443787,
+            "bm25": 19.43285120291126,
+            "text": "제32조 ①모든 국민은 근로의 권리를 가진다. 국가는 사회적ㆍ경제적 방법으로 근로자의 고용의 증진과 적정임금의 보장에 노력하여야 하며, 법률이 정하는 바에 의하여 최저임금제를 시행하여야 한다.\n②모든 국민은 근로의 의무를 진다. 국가는 근로의 의무의 내용과 조건을 민주주의원칙에 따라 법률로 정한다.\n③근로조건의 기준은 인간의 존엄성을 보장하도록 법률로 정한다.\n④여자의 근로는 특별한 보호를 받으며, 고용ㆍ임금 및 근로조건에 있어서 부당한 차별을 받지 아니한다.\n⑤연소자의 근로는 특별한 보호를 받는다.\n⑥국가유공자ㆍ상이군경 및 전몰군경의 유가족은 법률이 정하는 바에 의하여 우선적으로 근로의 기회를 부여받는다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:0092c82079570aa6bb422fdf3905fa73c94082bbaa3ddbd8be68e18683f7ec8e",
+            "score": 0.030309988518943745,
+            "cosine": 0.8251276016235352,
+            "bm25": 10.029326107082149,
+            "text": "제2조 ①대한민국의 국민이 되는 요건은 법률로 정한다.\n②국가는 법률이 정하는 바에 의하여 재외국민을 보호할 의무를 진다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 443,
+        "output": "최저임금제 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C32%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "최저임금제",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C32%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "혼인과 가족생활은 개인의 존엄과 무엇을 기초로 성립되고 유지되어야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C36%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:24103386f4e92773c8b2c1fa97ed9e6f4d57e524be67c755b323a8f1cb5020ab",
+            "score": 0.03278688524590164,
+            "cosine": 0.890060305595398,
+            "bm25": 74.13697033047966,
+            "text": "제36조 ①혼인과 가족생활은 개인의 존엄과 양성의 평등을 기초로 성립되고 유지되어야 하며, 국가는 이를 보장한다.\n②국가는 모성의 보호를 위하여 노력하여야 한다.\n③모든 국민은 보건에 관하여 국가의 보호를 받는다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ca1947f0bcf7727aec7769b39fbc661ece492b5f4047acc477105992861f9f7c",
+            "score": 0.03225806451612903,
+            "cosine": 0.8376195430755615,
+            "bm25": 12.401829925018887,
+            "text": "제10조 모든 국민은 인간으로서의 존엄과 가치를 가지며, 행복을 추구할 권리를 가진다. 국가는 개인이 가지는 불가침의 기본적 인권을 확인하고 이를 보장할 의무를 진다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 295,
+        "output": "양성의 평등 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C36%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "양성의 평등",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C36%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국회의원의 수는 몇 인 이상으로 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C41%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:96d55763ded6f9e5732775c82a1ff32f0597219e98e9ecd1514b393602a804f5",
+            "score": 0.03278688524590164,
+            "cosine": 0.8658064603805542,
+            "bm25": 21.491305315634534,
+            "text": "제41조 ①국회는 국민의 보통ㆍ평등ㆍ직접ㆍ비밀선거에 의하여 선출된 국회의원으로 구성한다.\n②국회의원의 수는 법률로 정하되, 200인 이상으로 한다.\n③국회의원의 선거구와 비례대표제 기타 선거에 관한 사항은 법률로 정한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:eafc9842d83ceb1eb097d969842cdaf4e60d3f97ee234f6ca6bb1bea3b1ca17c",
+            "score": 0.03200204813108039,
+            "cosine": 0.8440402746200562,
+            "bm25": 9.611414859276504,
+            "text": "제67조 ①대통령은 국민의 보통ㆍ평등ㆍ직접ㆍ비밀선거에 의하여 선출한다.\n②제1항의 선거에 있어서 최고득표자가 2인 이상인 때에는 국회의 재적의원 과반수가 출석한 공개회의에서 다수표를 얻은 자를 당선자로 한다.\n③대통령후보자가 1인일 때에는 그 득표수가 선거권자 총수의 3분의 1 이상이 아니면 대통령으로 당선될 수 없다.\n④대통령으로 선거될 수 있는 자는 국회의원의 피선거권이 있고 선거일 현재 40세에 달하여야 한다.\n⑤대통령의 선거에 관한 사항은 법률로 정한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 419,
+        "output": "200인 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C41%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "200인",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C41%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국회의원의 임기는 몇 년인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C42%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:506470317921160cdcc81652498fb43aa28dbd0b8aff1e26a9bc0618059e1bf9",
+            "score": 0.03278688524590164,
+            "cosine": 0.8907931447029114,
+            "bm25": 17.50485343858069,
+            "text": "제42조 국회의원의 임기는 4년으로 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:1384734b8f093a751dc5486cc86cf78d8bdd475b694231c4fe52de11e1d1709d",
+            "score": 0.03128054740957967,
+            "cosine": 0.857369065284729,
+            "bm25": 8.491136619787063,
+            "text": "제105조 ①대법원장의 임기는 6년으로 하며, 중임할 수 없다.\n②대법관의 임기는 6년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n③대법원장과 대법관이 아닌 법관의 임기는 10년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n④법관의 정년은 법률로 정한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 275,
+        "output": "4년 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C42%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "4년",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C42%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국회 정기회의 회기는 며칠을 초과할 수 없나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C47%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:bbaf829635cc4f8af608cd4dbf433156b08fe3b5074f41e01b94961f7e5e81e3",
+            "score": 0.03278688524590164,
+            "cosine": 0.8880213499069214,
+            "bm25": 29.348782327331552,
+            "text": "제47조 ①국회의 정기회는 법률이 정하는 바에 의하여 매년 1회 집회되며, 국회의 임시회는 대통령 또는 국회재적의원 4분의 1 이상의 요구에 의하여 집회된다.\n②정기회의 회기는 100일을, 임시회의 회기는 30일을 초과할 수 없다.\n③대통령이 임시회의 집회를 요구할 때에는 기간과 집회요구의 이유를 명시하여야 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C44%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:4b9e8c3f846172b4d79ef34eb20746066d8b36a824abcd49180d804fda23be22",
+            "score": 0.0315136476426799,
+            "cosine": 0.8455050587654114,
+            "bm25": 10.277694490732827,
+            "text": "제44조 ①국회의원은 현행범인인 경우를 제외하고는 회기 중 국회의 동의없이 체포 또는 구금되지 아니한다.\n②국회의원이 회기 전에 체포 또는 구금된 때에는 현행범인이 아닌 한 국회의 요구가 있으면 회기 중 석방된다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 351,
+        "output": "100일 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C47%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "100일",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C47%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국회에서 의결된 법률안은 정부에 이송되어 며칠 이내에 대통령이 공포하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:6d4dc959d7d7749f9215c732cddfed33560fa2cb3e02bafc4b81c37f7c5f3b50",
+            "score": 0.03278688524590164,
+            "cosine": 0.9161549806594849,
+            "bm25": 48.351973275180804,
+            "text": "제53조 ①국회에서 의결된 법률안은 정부에 이송되어 15일 이내에 대통령이 공포한다.\n②법률안에 이의가 있을 때에는 대통령은 제1항의 기간내에 이의서를 붙여 국회로 환부하고, 그 재의를 요구할 수 있다. 국회의 폐회 중에도 또한 같다.\n③대통령은 법률안의 일부에 대하여 또는 법률안을 수정하여 재의를 요구할 수 없다.\n④재의의 요구가 있을 때에는 국회는 재의에 붙이고, 재적의원 과반수의 출석과 출석의원 3분의 2 이상의 찬성으로 전과 같은 의결을 하면 그 법률안은 법률로서 확정된다.\n⑤대통령이 제1항의 기간 내에 공포나 재의의 요구를 하지 아니한 때에도 그 법률안은 법률로서 확정된다.\n⑥대통령은 제4항과 제5항의 규정에 의하여 확정된 법률을 지체없이 공포하여야 한다. 제5항에 의하여 법률이 확정된 후 또는 제4항에 의한 확정법률이 정부에 이송된 후 5일 이내에 대통령이 공포하지 아니할 때에는 국회의장이 이를 공포한다.\n⑦법률은 특별한 규정이 없는 한 공포한 날로부터 20일을 경과함으로써 효력을 발생한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ab269e113ac6037596de5cfefef5f62fe7381db891939b874e4a625577fce019",
+            "score": 0.03225806451612903,
+            "cosine": 0.875385046005249,
+            "bm25": 24.037114672288627,
+            "text": "제130조 ①국회는 헌법개정안이 공고된 날로부터 60일 이내에 의결하여야 하며, 국회의 의결은 재적의원 3분의 2 이상의 찬성을 얻어야 한다.\n②헌법개정안은 국회가 의결한 후 30일 이내에 국민투표에 붙여 국회의원선거권자 과반수의 투표와 투표자 과반수의 찬성을 얻어야 한다.\n③헌법개정안이 제2항의 찬성을 얻은 때에는 헌법개정은 확정되며, 대통령은 즉시 이를 공포하여야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 666,
+        "output": "15일 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "15일",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "정부는 예산안을 회계연도 개시 며칠 전까지 국회에 제출하여야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C54%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:70b43a69f7c98947a0571c5ee69e400b306b6b8b5a163dbccd2959b72dec396e",
+            "score": 0.03278688524590164,
+            "cosine": 0.9075546264648438,
+            "bm25": 62.62812939734572,
+            "text": "제54조 ①국회는 국가의 예산안을 심의ㆍ확정한다.\n②정부는 회계연도마다 예산안을 편성하여 회계연도 개시 90일 전까지 국회에 제출하고, 국회는 회계연도 개시 30일 전까지 이를 의결하여야 한다.\n③새로운 회계연도가 개시될 때까지 예산안이 의결되지 못한 때에는 정부는 국회에서 예산안이 의결될 때까지 다음의 목적을 위한 경비는 전년도 예산에 준하여 집행할 수 있다.\n1. 헌법이나 법률에 의하여 설치된 기관 또는 시설의 유지ㆍ운영\n2. 법률상 지출의무의 이행\n3. 이미 예산으로 승인된 사업의 계속"
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C56%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:c037fa1ef35e0f21869336cf60d5374ef70320b760b43a01370e6b68366f6a3e",
+            "score": 0.03225806451612903,
+            "cosine": 0.8826080560684204,
+            "bm25": 29.966086383764555,
+            "text": "제56조 정부는 예산에 변경을 가할 필요가 있을 때에는 추가경정예산안을 편성하여 국회에 제출할 수 있다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 380,
+        "output": "제공된 출처에서 답을 찾을 수 없습니다."
+      },
+      "answer": {
+        "citations": [],
+        "unshown_citations": [],
+        "abstained": true
+      },
+      "expected": {
+        "answer": "90일",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C54%EC%A1%B0",
+        "retrieved": true,
+        "cited": false,
+        "answered": false
+      }
+    },
+    {
+      "question": "대통령에 대한 탄핵소추에는 국회재적의원 얼마 이상의 찬성이 있어야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:15f72f8e41ac5c455d56e147d08d425ba5f02c67dd061dfe2b0c2ffd6374a395",
+            "score": 0.03278688524590164,
+            "cosine": 0.9150893688201904,
+            "bm25": 48.01301339628282,
+            "text": "제65조 ①대통령ㆍ국무총리ㆍ국무위원ㆍ행정각부의 장ㆍ헌법재판소 재판관ㆍ법관ㆍ중앙선거관리위원회 위원ㆍ감사원장ㆍ감사위원 기타 법률이 정한 공무원이 그 직무집행에 있어서 헌법이나 법률을 위배한 때에는 국회는 탄핵의 소추를 의결할 수 있다.\n②제1항의 탄핵소추는 국회재적의원 3분의 1 이상의 발의가 있어야 하며, 그 의결은 국회재적의원 과반수의 찬성이 있어야 한다. 다만, 대통령에 대한 탄핵소추는 국회재적의원 과반수의 발의와 국회재적의원 3분의 2 이상의 찬성이 있어야 한다.\n③탄핵소추의 의결을 받은 자는 탄핵심판이 있을 때까지 그 권한행사가 정지된다.\n④탄핵결정은 공직으로부터 파면함에 그친다. 그러나, 이에 의하여 민사상이나 형사상의 책임이 면제되지는 아니한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C63%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:e904ceecc5fd25415bb156eb41a5be40cc86e81bcf94d936ea3d79d8590d5dda",
+            "score": 0.03200204813108039,
+            "cosine": 0.8770820498466492,
+            "bm25": 38.00195387454097,
+            "text": "제63조 ①국회는 국무총리 또는 국무위원의 해임을 대통령에게 건의할 수 있다.\n②제1항의 해임건의는 국회재적의원 3분의 1 이상의 발의에 의하여 국회재적의원 과반수의 찬성이 있어야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 501,
+        "output": "3분의 1 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "3분의 2",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": false
+      }
+    },
+    {
+      "question": "대통령으로 선거될 수 있는 사람은 선거일 현재 몇 세에 달하여야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:eafc9842d83ceb1eb097d969842cdaf4e60d3f97ee234f6ca6bb1bea3b1ca17c",
+            "score": 0.03278688524590164,
+            "cosine": 0.8841115236282349,
+            "bm25": 33.16480309098461,
+            "text": "제67조 ①대통령은 국민의 보통ㆍ평등ㆍ직접ㆍ비밀선거에 의하여 선출한다.\n②제1항의 선거에 있어서 최고득표자가 2인 이상인 때에는 국회의 재적의원 과반수가 출석한 공개회의에서 다수표를 얻은 자를 당선자로 한다.\n③대통령후보자가 1인일 때에는 그 득표수가 선거권자 총수의 3분의 1 이상이 아니면 대통령으로 당선될 수 없다.\n④대통령으로 선거될 수 있는 자는 국회의원의 피선거권이 있고 선거일 현재 40세에 달하여야 한다.\n⑤대통령의 선거에 관한 사항은 법률로 정한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:4511cbab9fcba6cb3f47459405c96c58632ad6ffccac42f9226839e5753c0680",
+            "score": 0.0315136476426799,
+            "cosine": 0.8776605129241943,
+            "bm25": 6.995106379531711,
+            "text": "제68조 ①대통령의 임기가 만료되는 때에는 임기만료 70일 내지 40일 전에 후임자를 선거한다.\n②대통령이 궐위된 때 또는 대통령 당선자가 사망하거나 판결 기타의 사유로 그 자격을 상실한 때에는 60일 이내에 후임자를 선거한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 431,
+        "output": "40세 [2]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "40세",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0",
+        "retrieved": true,
+        "cited": false,
+        "answered": true
+      }
+    },
+    {
+      "question": "대통령의 임기는 몇 년인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C70%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ab348e65dd5358c7922b504e2c5a920c5f7140973bcf0e5b1a6f6de93c4f3873",
+            "score": 0.03278688524590164,
+            "cosine": 0.8868752717971802,
+            "bm25": 14.397608476578242,
+            "text": "제70조 대통령의 임기는 5년으로 하며, 중임할 수 없다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:4511cbab9fcba6cb3f47459405c96c58632ad6ffccac42f9226839e5753c0680",
+            "score": 0.031754032258064516,
+            "cosine": 0.8595725297927856,
+            "bm25": 9.327063840366549,
+            "text": "제68조 ①대통령의 임기가 만료되는 때에는 임기만료 70일 내지 40일 전에 후임자를 선거한다.\n②대통령이 궐위된 때 또는 대통령 당선자가 사망하거나 판결 기타의 사유로 그 자격을 상실한 때에는 60일 이내에 후임자를 선거한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 257,
+        "output": "5년 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C70%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "5년",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C70%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "헌법이 정한 계엄의 종류는 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:06692a6f8926fbc06d8e64c166d3d152b752ce2162ea1924242d6971f790899a",
+            "score": 0.03252247488101534,
+            "cosine": 0.8472801446914673,
+            "bm25": 8.41577798758041,
+            "text": "제77조 ①대통령은 전시ㆍ사변 또는 이에 준하는 국가비상사태에 있어서 병력으로써 군사상의 필요에 응하거나 공공의 안녕질서를 유지할 필요가 있을 때에는 법률이 정하는 바에 의하여 계엄을 선포할 수 있다.\n②계엄은 비상계엄과 경비계엄으로 한다.\n③비상계엄이 선포된 때에는 법률이 정하는 바에 의하여 영장제도, 언론ㆍ출판ㆍ집회ㆍ결사의 자유, 정부나 법원의 권한에 관하여 특별한 조치를 할 수 있다.\n④계엄을 선포한 때에는 대통령은 지체없이 국회에 통고하여야 한다.\n⑤국회가 재적의원 과반수의 찬성으로 계엄의 해제를 요구한 때에는 대통령은 이를 해제하여야 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C74%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:180db15a307beaf2320f5f784204e785779b933446c788d5a31b7924f5d79ad4",
+            "score": 0.031054405392392875,
+            "cosine": 0.8250340223312378,
+            "bm25": 4.012473763165948,
+            "text": "제74조 ①대통령은 헌법과 법률이 정하는 바에 의하여 국군을 통수한다.\n②국군의 조직과 편성은 법률로 정한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 411,
+        "output": "비상계엄과 경비계엄 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "비상계엄과 경비계엄",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "대통령이 재직 중 형사상의 소추를 받는 예외는 어떤 죄를 범한 경우인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C84%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:a142cf29ce0a14b4543618dd83ac8e268e370355e20293b59296583054bf73c7",
+            "score": 0.03278688524590164,
+            "cosine": 0.904028594493866,
+            "bm25": 48.70633634380858,
+            "text": "제84조 대통령은 내란 또는 외환의 죄를 범한 경우를 제외하고는 재직 중 형사상의 소추를 받지 아니한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:15f72f8e41ac5c455d56e147d08d425ba5f02c67dd061dfe2b0c2ffd6374a395",
+            "score": 0.03225806451612903,
+            "cosine": 0.8587493896484375,
+            "bm25": 15.283491790071713,
+            "text": "제65조 ①대통령ㆍ국무총리ㆍ국무위원ㆍ행정각부의 장ㆍ헌법재판소 재판관ㆍ법관ㆍ중앙선거관리위원회 위원ㆍ감사원장ㆍ감사위원 기타 법률이 정한 공무원이 그 직무집행에 있어서 헌법이나 법률을 위배한 때에는 국회는 탄핵의 소추를 의결할 수 있다.\n②제1항의 탄핵소추는 국회재적의원 3분의 1 이상의 발의가 있어야 하며, 그 의결은 국회재적의원 과반수의 찬성이 있어야 한다. 다만, 대통령에 대한 탄핵소추는 국회재적의원 과반수의 발의와 국회재적의원 3분의 2 이상의 찬성이 있어야 한다.\n③탄핵소추의 의결을 받은 자는 탄핵심판이 있을 때까지 그 권한행사가 정지된다.\n④탄핵결정은 공직으로부터 파면함에 그친다. 그러나, 이에 의하여 민사상이나 형사상의 책임이 면제되지는 아니한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 471,
+        "output": "제공된 출처에서 답을 찾을 수 없습니다."
+      },
+      "answer": {
+        "citations": [],
+        "unshown_citations": [],
+        "abstained": true
+      },
+      "expected": {
+        "answer": "내란 또는 외환의 죄",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C84%EC%A1%B0",
+        "retrieved": true,
+        "cited": false,
+        "answered": false
+      }
+    },
+    {
+      "question": "국무총리는 누구의 동의를 얻어 대통령이 임명하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C86%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:b4b2483f9b5ed5b8449990555956e3b1b66b2ba6206e70789d9195605e02a11a",
+            "score": 0.03278688524590164,
+            "cosine": 0.8889956474304199,
+            "bm25": 33.33247197999978,
+            "text": "제86조 ①국무총리는 국회의 동의를 얻어 대통령이 임명한다.\n②국무총리는 대통령을 보좌하며, 행정에 관하여 대통령의 명을 받아 행정각부를 통할한다.\n③군인은 현역을 면한 후가 아니면 국무총리로 임명될 수 없다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:40f580fb67ae05203f22b3f2b2fdb32bb4d77405daf05c6edc7188e2135ed1c8",
+            "score": 0.031754032258064516,
+            "cosine": 0.8598039150238037,
+            "bm25": 22.566781678670413,
+            "text": "제104조 ①대법원장은 국회의 동의를 얻어 대통령이 임명한다.\n②대법관은 대법원장의 제청으로 국회의 동의를 얻어 대통령이 임명한다.\n③대법원장과 대법관이 아닌 법관은 대법관회의의 동의를 얻어 대법원장이 임명한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 329,
+        "output": "대통령 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C86%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "국회",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C86%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": false
+      }
+    },
+    {
+      "question": "감사원장의 임기는 몇 년인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:d95cbf76c82ddb0a1672884461dbf5e696f3b2833f09c1a5719c8ca9addfcabc",
+            "score": 0.03278688524590164,
+            "cosine": 0.8878142833709717,
+            "bm25": 22.228847981560445,
+            "text": "제98조 ①감사원은 원장을 포함한 5인 이상 11인 이하의 감사위원으로 구성한다.\n②원장은 국회의 동의를 얻어 대통령이 임명하고, 그 임기는 4년으로 하며, 1차에 한하여 중임할 수 있다.\n③감사위원은 원장의 제청으로 대통령이 임명하고, 그 임기는 4년으로 하며, 1차에 한하여 중임할 수 있다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:1384734b8f093a751dc5486cc86cf78d8bdd475b694231c4fe52de11e1d1709d",
+            "score": 0.03225806451612903,
+            "cosine": 0.8391637802124023,
+            "bm25": 15.610801110372932,
+            "text": "제105조 ①대법원장의 임기는 6년으로 하며, 중임할 수 없다.\n②대법관의 임기는 6년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n③대법원장과 대법관이 아닌 법관의 임기는 10년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n④법관의 정년은 법률로 정한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 377,
+        "output": "4년 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "4년",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "대법원장의 임기는 몇 년인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:1384734b8f093a751dc5486cc86cf78d8bdd475b694231c4fe52de11e1d1709d",
+            "score": 0.03278688524590164,
+            "cosine": 0.9055763483047485,
+            "bm25": 22.96887801163185,
+            "text": "제105조 ①대법원장의 임기는 6년으로 하며, 중임할 수 없다.\n②대법관의 임기는 6년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n③대법원장과 대법관이 아닌 법관의 임기는 10년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n④법관의 정년은 법률로 정한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:40f580fb67ae05203f22b3f2b2fdb32bb4d77405daf05c6edc7188e2135ed1c8",
+            "score": 0.03225806451612903,
+            "cosine": 0.873116135597229,
+            "bm25": 17.144793854882145,
+            "text": "제104조 ①대법원장은 국회의 동의를 얻어 대통령이 임명한다.\n②대법관은 대법원장의 제청으로 국회의 동의를 얻어 대통령이 임명한다.\n③대법원장과 대법관이 아닌 법관은 대법관회의의 동의를 얻어 대법원장이 임명한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 353,
+        "output": "6년 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "6년",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "헌법재판소는 몇 인의 재판관으로 구성하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C111%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:3007355f9936b9e7c1d24b9a7476e2c6534e4ff0e3f841ba0d7fca3afe233429",
+            "score": 0.03278688524590164,
+            "cosine": 0.8914211988449097,
+            "bm25": 31.691308426850156,
+            "text": "제111조 ①헌법재판소는 다음 사항을 관장한다.\n1. 법원의 제청에 의한 법률의 위헌여부 심판\n2. 탄핵의 심판\n3. 정당의 해산 심판\n4. 국가기관 상호간, 국가기관과 지방자치단체간 및 지방자치단체 상호간의 권한쟁의에 관한 심판\n5. 법률이 정하는 헌법소원에 관한 심판\n②헌법재판소는 법관의 자격을 가진 9인의 재판관으로 구성하며, 재판관은 대통령이 임명한다.\n③제2항의 재판관중 3인은 국회에서 선출하는 자를, 3인은 대법원장이 지명하는 자를 임명한다.\n④헌법재판소의 장은 국회의 동의를 얻어 재판관 중에서 대통령이 임명한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C112%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:6624fce62d4a2045aafb132d91291b6629602b8ee8e8160f0ed728337618d7b7",
+            "score": 0.03200204813108039,
+            "cosine": 0.85472571849823,
+            "bm25": 22.737650093346442,
+            "text": "제112조 ①헌법재판소 재판관의 임기는 6년으로 하며, 법률이 정하는 바에 의하여 연임할 수 있다.\n②헌법재판소 재판관은 정당에 가입하거나 정치에 관여할 수 없다.\n③헌법재판소 재판관은 탄핵 또는 금고 이상의 형의 선고에 의하지 아니하고는 파면되지 아니한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 483,
+        "output": "대통령 [제공된 출처에서 답을 찾을 수 없습니다."
+      },
+      "answer": {
+        "citations": [],
+        "unshown_citations": [],
+        "abstained": true
+      },
+      "expected": {
+        "answer": "9인",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C111%EC%A1%B0",
+        "retrieved": true,
+        "cited": false,
+        "answered": false
+      }
+    },
+    {
+      "question": "헌법재판소가 법률의 위헌결정을 할 때에는 재판관 몇 인 이상의 찬성이 있어야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C113%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:d7e38d916fffc6f53e878977a627fc0cac2872678d3a3908d43b7f3f287e61dc",
+            "score": 0.03278688524590164,
+            "cosine": 0.9294886589050293,
+            "bm25": 54.7490667474302,
+            "text": "제113조 ①헌법재판소에서 법률의 위헌결정, 탄핵의 결정, 정당해산의 결정 또는 헌법소원에 관한 인용결정을 할 때에는 재판관 6인 이상의 찬성이 있어야 한다.\n②헌법재판소는 법률에 저촉되지 아니하는 범위 안에서 심판에 관한 절차, 내부규율과 사무처리에 관한 규칙을 제정할 수 있다.\n③헌법재판소의 조직과 운영 기타 필요한 사항은 법률로 정한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:15f72f8e41ac5c455d56e147d08d425ba5f02c67dd061dfe2b0c2ffd6374a395",
+            "score": 0.031754032258064516,
+            "cosine": 0.861382246017456,
+            "bm25": 27.382497891842554,
+            "text": "제65조 ①대통령ㆍ국무총리ㆍ국무위원ㆍ행정각부의 장ㆍ헌법재판소 재판관ㆍ법관ㆍ중앙선거관리위원회 위원ㆍ감사원장ㆍ감사위원 기타 법률이 정한 공무원이 그 직무집행에 있어서 헌법이나 법률을 위배한 때에는 국회는 탄핵의 소추를 의결할 수 있다.\n②제1항의 탄핵소추는 국회재적의원 3분의 1 이상의 발의가 있어야 하며, 그 의결은 국회재적의원 과반수의 찬성이 있어야 한다. 다만, 대통령에 대한 탄핵소추는 국회재적의원 과반수의 발의와 국회재적의원 3분의 2 이상의 찬성이 있어야 한다.\n③탄핵소추의 의결을 받은 자는 탄핵심판이 있을 때까지 그 권한행사가 정지된다.\n④탄핵결정은 공직으로부터 파면함에 그친다. 그러나, 이에 의하여 민사상이나 형사상의 책임이 면제되지는 아니한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 569,
+        "output": "6인 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C113%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "6인",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C113%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "헌법상 금지되는 농지 제도는 무엇인가요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C121%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:8677fb809cbedc4f70bc1c9ebb0d7213a8cf38a1c0734d5c3787e9aec4f6c839",
+            "score": 0.03278688524590164,
+            "cosine": 0.8502622842788696,
+            "bm25": 18.398894712087262,
+            "text": "제121조 ①국가는 농지에 관하여 경자유전의 원칙이 달성될 수 있도록 노력하여야 하며, 농지의 소작제도는 금지된다.\n②농업생산성의 제고와 농지의 합리적인 이용을 위하거나 불가피한 사정으로 발생하는 농지의 임대차와 위탁경영은 법률이 정하는 바에 의하여 인정된다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C11%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:c47f8aac30ee72425e11a938ed2456b3c5580976638c75bbef491dfe4dbc9a10",
+            "score": 0.0304147465437788,
+            "cosine": 0.798040509223938,
+            "bm25": 6.105375883404498,
+            "text": "제11조 ①모든 국민은 법 앞에 평등하다. 누구든지 성별ㆍ종교 또는 사회적 신분에 의하여 정치적ㆍ경제적ㆍ사회적ㆍ문화적 생활의 모든 영역에 있어서 차별을 받지 아니한다.\n②사회적 특수계급의 제도는 인정되지 아니하며, 어떠한 형태로도 이를 창설할 수 없다.\n③훈장등의 영전은 이를 받은 자에게만 효력이 있고, 어떠한 특권도 이에 따르지 아니한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 386,
+        "output": "소작제도 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C121%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "소작제도",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C121%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "제안된 헌법개정안은 대통령이 며칠 이상의 기간 공고하여야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:b4117bb3d3cdac671a6587fe8caf151d6c2113c78463753163c4bdba463bb596",
+            "score": 0.03278688524590164,
+            "cosine": 0.9321932196617126,
+            "bm25": 59.912857227652374,
+            "text": "제129조 제안된 헌법개정안은 대통령이 20일 이상의 기간 이를 공고하여야 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ab269e113ac6037596de5cfefef5f62fe7381db891939b874e4a625577fce019",
+            "score": 0.03225806451612903,
+            "cosine": 0.8828423619270325,
+            "bm25": 30.766288664666543,
+            "text": "제130조 ①국회는 헌법개정안이 공고된 날로부터 60일 이내에 의결하여야 하며, 국회의 의결은 재적의원 3분의 2 이상의 찬성을 얻어야 한다.\n②헌법개정안은 국회가 의결한 후 30일 이내에 국민투표에 붙여 국회의원선거권자 과반수의 투표와 투표자 과반수의 찬성을 얻어야 한다.\n③헌법개정안이 제2항의 찬성을 얻은 때에는 헌법개정은 확정되며, 대통령은 즉시 이를 공포하여야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 357,
+        "output": "20일 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "20일",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    },
+    {
+      "question": "국회는 헌법개정안이 공고된 날로부터 며칠 이내에 의결하여야 하나요?",
+      "retrieval": {
+        "passages": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:ab269e113ac6037596de5cfefef5f62fe7381db891939b874e4a625577fce019",
+            "score": 0.03278688524590164,
+            "cosine": 0.9095560312271118,
+            "bm25": 57.76121997191655,
+            "text": "제130조 ①국회는 헌법개정안이 공고된 날로부터 60일 이내에 의결하여야 하며, 국회의 의결은 재적의원 3분의 2 이상의 찬성을 얻어야 한다.\n②헌법개정안은 국회가 의결한 후 30일 이내에 국민투표에 붙여 국회의원선거권자 과반수의 투표와 투표자 과반수의 찬성을 얻어야 한다.\n③헌법개정안이 제2항의 찬성을 얻은 때에는 헌법개정은 확정되며, 대통령은 즉시 이를 공포하여야 한다."
+          },
+          {
+            "n": 2,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0",
+            "tier": "primary",
+            "license": "LicenseRef-KR-Copyright-Act-Article-7",
+            "chunk_id": "sha256:b4117bb3d3cdac671a6587fe8caf151d6c2113c78463753163c4bdba463bb596",
+            "score": 0.03225806451612903,
+            "cosine": 0.8903948664665222,
+            "bm25": 24.047993640008293,
+            "text": "제129조 제안된 헌법개정안은 대통령이 20일 이상의 기간 이를 공고하여야 한다."
+          }
+        ]
+      },
+      "generation": {
+        "prompt_tokens": 359,
+        "output": "60일 [1]"
+      },
+      "answer": {
+        "citations": [
+          {
+            "n": 1,
+            "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+            "tier": "primary"
+          }
+        ],
+        "unshown_citations": [],
+        "abstained": false
+      },
+      "expected": {
+        "answer": "60일",
+        "source_uri": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "retrieved": true,
+        "cited": true,
+        "answered": true
+      }
+    }
+  ]
+}

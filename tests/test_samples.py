@@ -13,7 +13,7 @@ import pytest
 from trustpipe.archive.warc import capture_from_record, iter_records, open_archive
 from trustpipe.lake.schema import Acquisition
 
-from trustmodel.raft import parse_qa
+from trustmodel.raft import QAPair, parse_qa
 
 SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "constitution"
 STATUTE = "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"
@@ -54,17 +54,32 @@ def test_the_preamble_and_every_article_are_documents(articles: dict[str, dict[s
     ]
 
 
+def questions(name: str) -> list[QAPair]:
+    return parse_qa((SAMPLE / name).read_text(encoding="utf-8"), name)
+
+
+@pytest.mark.parametrize(("name", "count"), [("questions.jsonl", 30), ("train.jsonl", 99)])
 def test_every_answer_is_in_its_evidence_and_the_evidence_in_its_article(
-    articles: dict[str, dict[str, str]],
+    articles: dict[str, dict[str, str]], name: str, count: int
 ) -> None:
-    text = (SAMPLE / "questions.jsonl").read_text(encoding="utf-8")
-    pairs = parse_qa(text, "questions.jsonl")
-    assert len(pairs) == len({pair.question for pair in pairs}) == 30
+    pairs = questions(name)
+    assert len(pairs) == len({pair.question for pair in pairs}) == count
     by_uri = {row["source_uri"]: row["text"] for row in articles.values()}
     for pair in pairs:
         assert pair.evidence is not None
         assert pair.evidence in by_uri[pair.source_uri], pair.question
         assert pair.answer in pair.evidence, pair.question
+
+
+def test_the_held_out_questions_are_about_articles_no_training_question_is_about() -> None:
+    held_out, training = questions("questions.jsonl"), questions("train.jsonl")
+    trained_on = {pair.source_uri for pair in training}
+    assert len(trained_on) == len(training)  # one question an article
+    assert not trained_on & {pair.source_uri for pair in held_out}
+    assert not {pair.question for pair in training} & {pair.question for pair in held_out}
+    # No held-out answer can be copied from the evidence a training question quotes.
+    quoted = {pair.evidence for pair in training}
+    assert not quoted & {pair.evidence for pair in held_out}
 
 
 @pytest.fixture

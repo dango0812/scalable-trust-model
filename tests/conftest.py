@@ -8,12 +8,15 @@ This process runs PyTorch and must never load faiss (see trustmodel/index.py): w
 needs faiss goes to the ``retrieval`` process, and every test checks that it did.
 """
 
+import json
 import multiprocessing
 import shutil
 import sys
+import threading
 from collections.abc import Callable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -152,6 +155,49 @@ def hub(tmp_path: Path, base_model: Path, monkeypatch: pytest.MonkeyPatch) -> Hu
     monkeypatch.setattr(constants, "HF_HUB_CACHE", str(made.cache))
     monkeypatch.setattr(constants, "HF_HUB_OFFLINE", True)
     return made
+
+
+class Completions:
+    """A stand-in for an OpenAI-compatible server: records requests, replies as told."""
+
+    def __init__(self) -> None:
+        self.url = ""
+        self.requests: list[tuple[str, dict[str, str], dict[str, Any]]] = []  # path, headers, body
+        self.replies: list[tuple[int, bytes]] = []  # status and body of the replies to come
+
+    def reply(self, document: Any, status: int = 200) -> None:
+        body = document if isinstance(document, bytes) else json.dumps(document).encode()
+        self.replies.append((status, body))
+
+    def answer(self, text: str | None) -> None:
+        """Reply to a chat completion with this text."""
+        self.reply({"choices": [{"message": {"role": "assistant", "content": text}}]})
+
+
+@pytest.fixture
+def completions() -> Iterator[Completions]:
+    served = Completions()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            served.requests.append((self.path, dict(self.headers.items()), body))
+            status, reply = served.replies.pop(0)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(reply)
+
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    served.url = f"http://127.0.0.1:{server.server_address[1]}/v1"
+    yield served
+    server.shutdown()
+    server.server_close()
 
 
 @pytest.fixture(scope="session")

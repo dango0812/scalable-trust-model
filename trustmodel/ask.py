@@ -6,7 +6,8 @@ training run on it, answers from the numbered passages and cites them. The trace
 question keeps what each stage gave:
 
     retrieval   the passages, each with its source, trust tier, license and scores
-    generation  the prompt's length in tokens and the model's output
+    generation  the prompt's length in tokens and the model's output; with no passage to
+                answer from the model is not asked: 0 tokens and the no-answer sentence
     answer      the passages the output cites, numbers it cites that were not shown, and
                 whether it said that the sources do not hold the answer
 
@@ -63,6 +64,24 @@ def sources(found: Sequence[Found]) -> tuple[Source, ...]:
     return tuple(Source(f.text, f.source_uri, f.tier) for f in found)
 
 
+def passages(found: Sequence[Found]) -> list[dict[str, Any]]:
+    """The retrieved passages as a trace lists them, numbered as the prompt shows them."""
+    return [
+        {
+            "n": n,
+            "source_uri": f.source_uri,
+            "tier": f.tier,
+            "license": f.license,
+            "chunk_id": f.chunk_id,
+            "score": f.score,
+            "cosine": f.cosine,
+            "bm25": f.bm25,
+            "text": f.text,
+        }
+        for n, f in enumerate(found, start=1)
+    ]
+
+
 def trace(
     question: Question, found: Sequence[Found], prompt_tokens: int, output: str
 ) -> dict[str, Any]:
@@ -72,22 +91,7 @@ def trace(
     abstained = letters(no_answer(question.question)) in letters(output)
     record: dict[str, Any] = {
         "question": question.question,
-        "retrieval": {
-            "passages": [
-                {
-                    "n": n,
-                    "source_uri": f.source_uri,
-                    "tier": f.tier,
-                    "license": f.license,
-                    "chunk_id": f.chunk_id,
-                    "score": f.score,
-                    "cosine": f.cosine,
-                    "bm25": f.bm25,
-                    "text": f.text,
-                }
-                for n, f in enumerate(found, start=1)
-            ]
-        },
+        "retrieval": {"passages": passages(found)},
         "generation": {"prompt_tokens": prompt_tokens, "output": output},
         "answer": {
             "citations": [

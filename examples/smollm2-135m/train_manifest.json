@@ -1,0 +1,70 @@
+{
+  "base_files": {
+    "all_results.json": "1f68a2e167194d764c414643b54f0960945dc3f46bc47ec53b02475df527f376",
+    "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+    "eval_results.json": "6c7ecd0c2c0e8f6af8cbb34065fb2d5eb4c504febf2e266a7c7f948f13c70b7c",
+    "generation_config.json": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+    "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+    "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+    "train_results.json": "713996ce10b9d99a440fec73c0f3bdb2f3c4db6adba3d027bdaa40796f059b2d",
+    "trainer_state.json": "9664b2f12a8a29cad27a12da7b0d3a1081c8ba1392bcec71fa3bfd4fafc11284",
+    "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+  },
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "config": {
+    "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "batch_size": 1,
+    "checkpoint_every": 25,
+    "device": "cpu",
+    "grad_accum": 1,
+    "learning_rate": 0.0003,
+    "log_every": 10,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_r": 16,
+    "min_lr_ratio": 0.1,
+    "output_dir": "runs\\smollm2-135m",
+    "rag_ratio": 1.0,
+    "seed": 0,
+    "seq_len": 2048,
+    "steps": 100,
+    "warmup_steps": 5
+  },
+  "data": {
+    "answering_examples": 98,
+    "index": {
+      "embedder": "{\"dimensions\":384,\"kind\":\"transformer\",\"model\":\"intfloat/multilingual-e5-small\",\"passage_prefix\":\"passage: \",\"query_prefix\":\"query: \",\"revision\":\"local\"}",
+      "index_id": "012ce97cf1f2d833"
+    },
+    "qa": {
+      "file": "train.jsonl",
+      "oracle_rate": 0.8,
+      "questions": 99,
+      "sha256": "d38eb3eca297597173e1bd658072bd780ded6c9fc29e7b4be4b485f6ba1b7242",
+      "sources": 2
+    },
+    "skipped_examples": 1,
+    "snapshot": "6bbf519adcf979c9",
+    "token_windows": 0,
+    "tokens": null
+  },
+  "format": "trustmodel.training/1",
+  "result": {
+    "final_loss": 0.17455478012561798,
+    "resumed_from": 0,
+    "seconds": 715.896,
+    "steps": 100,
+    "tokens": 2146
+  },
+  "versions": {
+    "peft": "0.22.0",
+    "scalable-trust-model": "0.1.0",
+    "scalable-trust-pipeline": "0.1.0",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.25.0"
+  }
+}

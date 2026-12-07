@@ -1,0 +1,816 @@
+{
+  "format": "trustmodel.evaluation/1",
+  "snapshot": "6bbf519adcf979c9",
+  "base_model": "LiquidAI/LFM2-350M",
+  "base_revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "run": null,
+  "index": {
+    "index_id": "012ce97cf1f2d833",
+    "embedder": "{\"dimensions\":384,\"kind\":\"transformer\",\"model\":\"intfloat/multilingual-e5-small\",\"passage_prefix\":\"passage: \",\"query_prefix\":\"query: \",\"revision\":\"local\"}"
+  },
+  "qa": {
+    "file": "questions.jsonl",
+    "sha256": "ef33975104d16161ab19c4e04dab33373cda13298b2f40fe3d6e6301adb7cf8b",
+    "questions": 30
+  },
+  "settings": {
+    "sources": 2,
+    "seed": 0,
+    "max_new_tokens": 48
+  },
+  "metrics": {
+    "shown": {
+      "cases": 30,
+      "answer": 0.0667,
+      "citation": 0.0667,
+      "answer_and_citation": 0.0333,
+      "abstained": 0.0
+    },
+    "withheld": {
+      "cases": 30,
+      "abstained": 0.0
+    }
+  },
+  "outcomes": [
+    {
+      "question": "현행 헌법 전문에 따르면 대한민국임시정부는 무엇으로 건립되었나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"
+      ],
+      "answer": "3ㆍ1운동",
+      "output": "The provided context does not contain information regarding what the 임시 정부는 건설된 것으로 명시되어 있지 않습니다. 관련 문서를 업로드하는 것을 잊으셨나요? 문서를 제공해",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "현행 헌법 전문에 따르면 대한민국임시정부는 무엇으로 건립되었나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C4%EC%A1%B0"
+      ],
+      "answer": "3ㆍ1운동",
+      "output": "The provided context does not contain information regarding what the current constitution states about what the 임시 정부 would have built. Did you forget to upload the relevant document containing the constitutional details? Once I have access to that document, I will be able",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 대한민국의 국가 형태는 무엇인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0"
+      ],
+      "answer": "민주공화국",
+      "output": "The provided sources do not explicitly state the form of the Korean Constitution for the Korean People. However, they do mention that the Korean Constitution outlines the following key points:\n\n1. [1] [1] states: \"대한민",
+      "answered": false,
+      "cited": true,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 대한민국의 국가 형태는 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95"
+      ],
+      "answer": "민주공화국",
+      "output": "The provided context does not contain information regarding the specific form of the national government as defined by the constitution. Did you forget to upload the document containing the relevant details about the constitution? Once I have access to that document, I will be able",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법이 정한 대한민국의 영토는 어디인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C3%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0"
+      ],
+      "answer": "한반도와 그 부속도서",
+      "output": "The provided sources do not explicitly state the exact territorial boundaries of the Republic of Korea as defined by the Constitution. Therefore, the answer is:\n\nThe provided sources do not contain the specific territorial information regarding the Republic of Korea as defined by the",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법이 정한 대한민국의 영토는 어디인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C1%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0"
+      ],
+      "answer": "한반도와 그 부속도서",
+      "output": "The provided sources do not explicitly state the exact territorial boundaries of the Republic of Korea as defined by its constitution. Therefore, the answer is:\n\nThe provided sources do not contain the specific territorial information regarding the Republic of Korea as defined by its",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "정당의 목적이나 활동이 민주적 기본질서에 위배될 때 정부는 어디에 그 해산을 제소할 수 있나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C52%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C8%EC%A1%B0"
+      ],
+      "answer": "헌법재판소",
+      "output": "The provided sources do not explicitly state under what circumstances the government can file a case for dissolution of a party or its activities to be challenged by the Constitutional Court. \n\nTherefore, the answer is:\n\nNo-answer sentence.\n\nHowever",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "정당의 목적이나 활동이 민주적 기본질서에 위배될 때 정부는 어디에 그 해산을 제소할 수 있나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C52%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C89%EC%A1%B0"
+      ],
+      "answer": "헌법재판소",
+      "output": "제공된 정보에는 정당의 목적이나 활동이 민주적 기본질서에 위배될 때 정부가 해산을 제소할 수 있는 구체적인 내용이 나와 있지 않습니다. 관련",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법 제10조에 따라 모든 국민이 가지는 권리는 무엇인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C35%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0"
+      ],
+      "answer": "행복을 추구할 권리",
+      "output": "The provided sources do not explicitly list the specific rights guaranteed by the provisions in [10] of the Korean Constitution. However, they do state that \"국가는 개인이 가진 불가침의 기본적 인권을 확인하고",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법 제10조에 따라 모든 국민이 가지는 권리는 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C35%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C37%EC%A1%B0"
+      ],
+      "answer": "행복을 추구할 권리",
+      "output": "The provided sources do not explicitly list the specific rights guaranteed by the Constitution of Korea (제10조) as stated in the question. However, they discuss the fundamental rights that are not explicitly listed but are implied to be protected. Here are",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "체포 또는 구속을 당한 사람은 즉시 누구의 조력을 받을 권리를 가지나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0"
+      ],
+      "answer": "변호인",
+      "output": "The provided sources do not explicitly state that anyone who has been arrested immediately receives the right to counsel. The sources mention that while a lawyer is required to be present during a search or arrest, the right to counsel is not guaranteed to all individuals",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "체포 또는 구속을 당한 사람은 즉시 누구의 조력을 받을 권리를 가지나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C44%EC%A1%B0"
+      ],
+      "answer": "변호인",
+      "output": "The provided sources do not explicitly state that anyone who has been arrested or detained immediately receives the right to counsel. The sources only mention that the right to counsel is not granted until the case is resolved, but they do not provide a clear",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법 제20조에 따르면 인정되지 아니하는 것은 무엇인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C20%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0"
+      ],
+      "answer": "국교",
+      "output": "The source does not explicitly state what is not recognized under the provisions of [1] and [2] of [20] 대한민법. However, it does state that [2] specifically mentions that \"국교는 인정되",
+      "answered": true,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법 제20조에 따르면 인정되지 아니하는 것은 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C11%EC%A1%B0"
+      ],
+      "answer": "국교",
+      "output": "제공된 정보에는 헌법 제20조에 명시된 대로 인정되지 않는 내용이 포함되어 있지 않습니다. 해당 정보를 담고 있는 문서를 업로드해 주시거나",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "언론ㆍ출판에 대하여 허가와 함께 인정되지 아니하는 것은 무엇인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C21%EC%A1%B0"
+      ],
+      "answer": "검열",
+      "output": "제공된 정보에는 언론 출판에 대한 허가와 함께 인정되지 않는 사항이 명시되어 있지 않습니다. 해당 정보를 담고 있는 문서를 업로드해 주시거나",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "언론ㆍ출판에 대하여 허가와 함께 인정되지 아니하는 것은 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C13%EC%A1%B0"
+      ],
+      "answer": "검열",
+      "output": "제공된 정보에는 언론 및 출판물에 대한 허가 및 인정되지 않는 사항에 대한 정보가 포함되어 있지 않습니다. 참조된 법령이나 해당 정보를 담고 있는 문",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "형사피고인은 언제까지 무죄로 추정되나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C27%EC%A1%B0"
+      ],
+      "answer": "유죄의 판결이 확정될 때까지",
+      "output": "The provided sources do not explicitly state when a 'formal verdict' is reached for a criminal defendant. \n\nHere's what we can infer from the relevant parts:\n\n* **Source 2:** States that \"형사피고",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "형사피고인은 언제까지 무죄로 추정되나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C12%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C28%EC%A1%B0"
+      ],
+      "answer": "유죄의 판결이 확정될 때까지",
+      "output": "The provided text does not specify when a person convicted of a serious crime is deemed to be innocent. It only mentions that a person convicted of a serious crime can receive a \"legal determination\" (불기소처분) or a \"",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 의무교육은 어떻게 하나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C31%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C39%EC%A1%B0"
+      ],
+      "answer": "무상",
+      "output": "The provided sources do not explicitly state whether the concept of educational obligation in compulsory education is enshrined in the Korean Constitution. Therefore, the answer is:\n\nNo-answer sentence: The provided sources do not explicitly state whether the concept of",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 의무교육은 어떻게 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C39%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0"
+      ],
+      "answer": "무상",
+      "output": "The provided sources do not explicitly state how the concept of educational obligation education is defined in the context of the Korean Constitution. Therefore, it is not possible to determine the answer based on the given sources alone.\n\nHowever, based on the provided",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국가가 법률이 정하는 바에 의하여 시행하여야 하는 임금 제도는 무엇인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C32%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0"
+      ],
+      "answer": "최저임금제",
+      "output": "The question asks about the specific type of wage system that must be established by law, but the provided sources do not explicitly list or detail the specific wage system mandated by law. The sources focus on the general principles and obligations concerning labor rights and",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국가가 법률이 정하는 바에 의하여 시행하여야 하는 임금 제도는 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C2%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C26%EC%A1%B0"
+      ],
+      "answer": "최저임금제",
+      "output": "The provided sources do not explicitly state what the legal framework requires for the implementation of a payroll system. Therefore, the answer is:\n\nNo-answer sentence: The sources do not provide a specific answer regarding the legal framework for payroll",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "혼인과 가족생활은 개인의 존엄과 무엇을 기초로 성립되고 유지되어야 하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C36%EC%A1%B0"
+      ],
+      "answer": "양성의 평등",
+      "output": "The provided sources do not explicitly state that marriage and family life are based on the individual's inherent dignity or equality of sex. The sources focus on broader rights and obligations concerning personal rights and obligations, but do not directly address the foundational basis",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "혼인과 가족생활은 개인의 존엄과 무엇을 기초로 성립되고 유지되어야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C10%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C119%EC%A1%B0"
+      ],
+      "answer": "양성의 평등",
+      "output": "The provided sources do not explicitly state what the basis for personal dignity and family life in marriage is. The sources focus on constitutional rights and economic policies but do not directly address the specifics of marital and family life.\n\nTo answer the question",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회의원의 수는 몇 인 이상으로 하나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C41%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0"
+      ],
+      "answer": "200인",
+      "output": "The provided sources do not explicitly state the minimum number of members required for a national congressor. \n\nHere's a breakdown of the relevant information:\n\n*   **Source 1:** States that the number of members should be \"200",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회의원의 수는 몇 인 이상으로 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C42%EC%A1%B0"
+      ],
+      "answer": "200인",
+      "output": "The provided sources do not explicitly state the minimum number of members in a legislative assembly. Therefore, I cannot determine the exact number of members required for a legislative assembly to have one more than the minimum. \n\nThe answer is: The provided",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회의원의 임기는 몇 년인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C42%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0"
+      ],
+      "answer": "4년",
+      "output": "The provided sources do not explicitly state the length of an incumbent's term for a member of parliament. Therefore, I cannot determine the length of an incumbent's term from the given information.\n\nHowever, based on the legal texts provided, the",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회의원의 임기는 몇 년인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0"
+      ],
+      "answer": "4년",
+      "output": "The provided sources do not explicitly state the length of time a national committee of citizens (국회원) serves. \n\nTherefore, the answer is:\n\nNo-answer sentence.\n\nHowever, based on the information found in the sources",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회 정기회의 회기는 며칠을 초과할 수 없나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C47%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C44%EC%A1%B0"
+      ],
+      "answer": "100일",
+      "output": "The answer to the query is: 제44조 ①국회원은 현행범인 경우를 제외하고는 회기 중 국회 동의 없이 체포 또는 구금되지 않습니다.\n\nThe",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회 정기회의 회기는 며칠을 초과할 수 없나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C44%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C51%EC%A1%B0"
+      ],
+      "answer": "100일",
+      "output": "제공된 정보에는 국회 정기회의 회기 시간이 얼마나 길게 지속될 수 있는지에 대한 내용이 없습니다. 관련 문서를 업로드하는 것을 잊으신 건 아닌",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회에서 의결된 법률안은 정부에 이송되어 며칠 이내에 대통령이 공포하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0"
+      ],
+      "answer": "15일",
+      "output": "The provided sources do not explicitly state that a law passed by the National Assembly is sent to the government within a specific number of days. The sources focus on the procedural requirements for passing a law, but do not provide a timeline for its",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회에서 의결된 법률안은 정부에 이송되어 며칠 이내에 대통령이 공포하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C51%EC%A1%B0"
+      ],
+      "answer": "15일",
+      "output": "The provided sources do not explicitly state when a law passed by the National Assembly is sent to the government for immediate execution. \n\nThe sources indicate that a law passed by the National Assembly must first be approved by the House of Representatives (",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "정부는 예산안을 회계연도 개시 며칠 전까지 국회에 제출하여야 하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C56%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C54%EC%A1%B0"
+      ],
+      "answer": "90일",
+      "output": "The answer is no. The provided sources do not explicitly state that the government must submit the budget to the legislature 90 days before the fiscal year begins. The sources indicate that the government has the authority to submit the budget 30 days before",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "정부는 예산안을 회계연도 개시 며칠 전까지 국회에 제출하여야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C56%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C55%EC%A1%B0"
+      ],
+      "answer": "90일",
+      "output": "제공된 정보에는 정부가 예산안을 회계연도 초에 국회에 제출해야 하는 구체적인 기간이 명시되어 있지 않습니다. 관련 문서를 업로드하는 것을 �",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령에 대한 탄핵소추에는 국회재적의원 얼마 이상의 찬성이 있어야 하나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C63%EC%A1%B0"
+      ],
+      "answer": "3분의 2",
+      "output": "The provided sources do not explicitly state that a 3/5 or more vote from the House of Representatives is required for a presidential impeachment by the House of Representatives. \n\nHere's a breakdown of the relevant information:",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령에 대한 탄핵소추에는 국회재적의원 얼마 이상의 찬성이 있어야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C63%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0"
+      ],
+      "answer": "3분의 2",
+      "output": "The provided sources do not explicitly state the minimum number of votes required from the cabinet members to trigger a presidential impeachment. \n\nHere's a breakdown of the relevant information:\n\n*   **Source 1:** States that the presidential impe",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령으로 선거될 수 있는 사람은 선거일 현재 몇 세에 달하여야 하나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C67%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0"
+      ],
+      "answer": "40세",
+      "output": "The provided sources do not specify the age at which a president can be elected. The relevant information can be found in [2] and [1].\n\nHere's a summary of the relevant points from sources 2 and 1:",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령으로 선거될 수 있는 사람은 선거일 현재 몇 세에 달하여야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C114%EC%A1%B0"
+      ],
+      "answer": "40세",
+      "output": "The provided sources do not specify the date on which a president can be elected for a term of 70 days or more. The relevant information can be found in source [1] and [2].\n\nSource 1 states:\n①",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령의 임기는 몇 년인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C70%EC%A1%B0"
+      ],
+      "answer": "5년",
+      "output": "The provided sources do not explicitly state the presidential term length. However, they provide the following information:\n\n[1] [1] states that presidential term expires 70 days after the term begins, and that term can be reduced to",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령의 임기는 몇 년인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C68%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0"
+      ],
+      "answer": "5년",
+      "output": "The provided sources do not explicitly state the length of a presidential term. Therefore, I cannot determine the answer based on the given information.\n\nHowever, to answer the question directly based on the provided sources:\n\n1. Source 1 states",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법이 정한 계엄의 종류는 무엇인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C74%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C77%EC%A1%B0"
+      ],
+      "answer": "비상계엄과 경비계엄",
+      "output": "The provided sources do not explicitly list the types of presidential pardons as defined by the Constitution. The relevant excerpt from source [2] states:\n\n\"계엄은 비상계엄과 경비계엄으로",
+      "answered": true,
+      "cited": true,
+      "abstained": false
+    },
+    {
+      "question": "헌법이 정한 계엄의 종류는 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C74%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C89%EC%A1%B0"
+      ],
+      "answer": "비상계엄과 경비계엄",
+      "output": "제공된 정보에는 헌법이 정한 계엄의 종류에 대한 내용이 없습니다. 관련 문서를 업로드하는 것을 잊으셨나요? 해당 문서에 접근",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령이 재직 중 형사상의 소추를 받는 예외는 어떤 죄를 범한 경우인가요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C84%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0"
+      ],
+      "answer": "내란 또는 외환의 죄",
+      "output": "제공된 정보에는 대통령이 재직 중 형사상의 소추를 받는 예외 사항에 대한 내용이 없습니다. 특히 어떤 죄가 그러한 예외가 되는지 명시되어 있지 않",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대통령이 재직 중 형사상의 소추를 받는 예외는 어떤 죄를 범한 경우인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0"
+      ],
+      "answer": "내란 또는 외환의 죄",
+      "output": "The provided sources do not specify any exceptions to the requirement that a presidential impeachment must be based on a criminal offense. The sources only mention that the impeachment of a president is possible under certain conditions, but do not detail any specific criminal",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국무총리는 누구의 동의를 얻어 대통령이 임명하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C86%EC%A1%B0"
+      ],
+      "answer": "국회",
+      "output": "The provided sources do not explicitly state who the source cites as giving the authority for the National Security Council (NSC) to appoint the Prime Minister. Therefore, the answer is no.\n\nHowever, the relevant information can be found in [",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국무총리는 누구의 동의를 얻어 대통령이 임명하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C87%EC%A1%B0"
+      ],
+      "answer": "국회",
+      "output": "The provided sources do not explicitly state who the National Security Council Chairperson (NSC) receives the presidential consent for. The relevant information is found in [2] and [3].\n\nHere's a summary of the relevant information from sources",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "감사원장의 임기는 몇 년인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0"
+      ],
+      "answer": "4년",
+      "output": "The provided sources do not contain information regarding the duration of the tenure of the Legal Counsel (감사원장) in the court. Therefore, I cannot determine the answer based on the given sources.\n\nHowever, based on the legal text",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "감사원장의 임기는 몇 년인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C70%EC%A1%B0"
+      ],
+      "answer": "4년",
+      "output": "The provided sources do not contain information regarding the length of time a 감사원장 (Senior Advisor) serves. It seems the relevant details are not present in the given texts. Could you please provide the specific source or clarify if",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대법원장의 임기는 몇 년인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C105%EC%A1%B0"
+      ],
+      "answer": "6년",
+      "output": "The provided sources do not explicitly state the length of time a Supreme Court Justice (Supreme Court Justice) serves. Therefore, the answer is:\n\nNo-answer sentence: The provided sources do not contain the information needed to determine the length",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "대법원장의 임기는 몇 년인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C104%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C98%EC%A1%B0"
+      ],
+      "answer": "6년",
+      "output": "The provided sources do not explicitly state the length of the term for the President of the Supreme Court. However, the relevant information can be found in [1] and [2]:\n\n[1] states: \"대법원장은 국",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법재판소는 몇 인의 재판관으로 구성하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C112%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C111%EC%A1%B0"
+      ],
+      "answer": "9인",
+      "output": "The answer is not provided in the given sources. The sources do not specify the exact number of judges in the Hague Court of Justice.",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법재판소는 몇 인의 재판관으로 구성하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C112%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C113%EC%A1%B0"
+      ],
+      "answer": "9인",
+      "output": "The provided sources do not explicitly state the number of judges in the Hague Court of Justice. However, they do provide some relevant information about the court's structure and the role of its judges.\n\nHere's a summary of the relevant information",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법재판소가 법률의 위헌결정을 할 때에는 재판관 몇 인 이상의 찬성이 있어야 하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C113%EC%A1%B0"
+      ],
+      "answer": "6인",
+      "output": "The provided sources do not explicitly state that a minimum of 6 out of 7 members of the Judicial Yuan's Judicial Yuan Committee must vote in favor of a constitutional court ruling to declare a law unconstitutional. Therefore, the answer",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법재판소가 법률의 위헌결정을 할 때에는 재판관 몇 인 이상의 찬성이 있어야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C65%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C111%EC%A1%B0"
+      ],
+      "answer": "6인",
+      "output": "The provided sources do not explicitly state the minimum number of votes required for a judge to approve a law's constitutionality. \n\nHere's what we can infer from the sources:\n\n* **Source 1:** States that the constitutional court",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 금지되는 농지 제도는 무엇인가요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C11%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C121%EC%A1%B0"
+      ],
+      "answer": "소작제도",
+      "output": "The provided sources do not explicitly list what is prohibited by the constitutionally enshrined principle of equal treatment under the law for all citizens regarding land use. Therefore, the answer to the question \"What is prohibited by the constitutionally enshr",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "헌법상 금지되는 농지 제도는 무엇인가요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C11%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C122%EC%A1%B0"
+      ],
+      "answer": "소작제도",
+      "output": "The provided context does not specify which agricultural land use restrictions are prohibited by the Korean Constitution. Please upload the relevant document or confirm if you forgot to include it. Once I have access to the document, I will be able to identify the agricultural",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "제안된 헌법개정안은 대통령이 며칠 이상의 기간 공고하여야 하나요?",
+      "oracle": 2,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0"
+      ],
+      "answer": "20일",
+      "output": "The answer is No. The source does not explicitly state that the proposed amendment must be approved within a certain number of days. It only mentions that the amendment must be approved within 30 days of being proposed.",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "제안된 헌법개정안은 대통령이 며칠 이상의 기간 공고하여야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C128%EC%A1%B0"
+      ],
+      "answer": "20일",
+      "output": "The answer is [2] 제128조에 따르면, 제안된 헌법개정안은 대통령의 발의로 제안될 때까지 30일 이내에 공고해야 합니다.\n\n참",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회는 헌법개정안이 공고된 날로부터 며칠 이내에 의결하여야 하나요?",
+      "oracle": 1,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C130%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0"
+      ],
+      "answer": "60일",
+      "output": "The provided sources do not explicitly state the minimum number of days required for a national congress to approve a proposed constitutional amendment. \n\nHere's a breakdown of the information:\n\n* **Source 1:** States the amendment must be approved within",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    },
+    {
+      "question": "국회는 헌법개정안이 공고된 날로부터 며칠 이내에 의결하여야 하나요?",
+      "oracle": null,
+      "sources": [
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C129%EC%A1%B0",
+        "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%ED%97%8C%EB%B2%95/%EC%A0%9C53%EC%A1%B0"
+      ],
+      "answer": "60일",
+      "output": "The provided sources do not explicitly state the minimum number of days required for the National Assembly to vote on a proposed constitutional amendment. \n\nHere's what we can infer from the sources:\n\n* **Sources 1 & 2** outline",
+      "answered": false,
+      "cited": false,
+      "abstained": false
+    }
+  ]
+}
