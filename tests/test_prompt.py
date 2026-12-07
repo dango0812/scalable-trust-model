@@ -12,6 +12,7 @@ from trustmodel.prompt import (
     SYSTEM,
     Source,
     citations,
+    end_of_turn,
     messages,
     no_answer,
     prompt_ids,
@@ -163,3 +164,46 @@ def test_citations_are_the_cited_sources_in_order_of_first_citation(
         if 1 <= n <= len(SOURCES) and SOURCES[n - 1] not in expected:
             expected.append(SOURCES[n - 1])
     assert citations(answer, SOURCES) == expected
+
+
+class Turns(Chat):
+    """A tokenizer whose template closes every turn with ``closing``; <end> is token 7."""
+
+    def __init__(self, closing: str = "<end>") -> None:
+        self.closing = closing
+
+    def apply_chat_template(self, conversation: Any, **kwargs: Any) -> Any:
+        assert kwargs == {"tokenize": False}
+        return "".join(f"<{m['role']}>{m['content']}{self.closing}\n" for m in conversation)
+
+    def __call__(self, text: str, **kwargs: Any) -> dict[str, list[int]]:
+        assert kwargs == {"add_special_tokens": False}
+        if not text:
+            return {"input_ids": []}
+        return {"input_ids": [7] if text.startswith("<end>") else [1, 2]}
+
+    def get_added_vocab(self) -> dict[str, int]:
+        return {"<end>": 7}
+
+
+class Deaf(Turns):
+    def apply_chat_template(self, conversation: Any, **kwargs: Any) -> Any:
+        return "the template leaves the assistant's words out"
+
+
+class Broken(Turns):
+    def apply_chat_template(self, conversation: Any, **kwargs: Any) -> Any:
+        from jinja2 import TemplateError
+
+        raise TemplateError("only one turn is allowed")
+
+
+def test_the_token_that_closes_a_turn_is_read_from_the_chat_template() -> None:
+    assert end_of_turn(Turns()) == 7
+    assert end_of_turn(Turns(" <end>")) == 7
+    # Closed with plain text, or with nothing: there is no such token.
+    assert end_of_turn(Turns(".")) is None
+    assert end_of_turn(Turns("")) is None
+    assert end_of_turn(Plain()) is None
+    assert end_of_turn(Deaf()) is None
+    assert end_of_turn(Broken()) is None

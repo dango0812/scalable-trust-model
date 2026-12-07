@@ -126,6 +126,29 @@ def messages(
     return _conversation(tokenizer, question, sources)[0]
 
 
+def end_of_turn(tokenizer: Any) -> int | None:
+    """The token a chat template closes the assistant's turn with, if it has one.
+
+    A model ends its answer with that token, and it is not always the tokenizer's
+    end-of-text token: HyperCLOVA X closes a turn with ``<|im_end|>`` and names
+    ``<|endofturn|>`` as its end of text. Generation that waits for the other one runs on
+    past the answer. None when the template closes a turn with plain text or with nothing.
+    """
+    from jinja2 import TemplateError
+
+    if not tokenizer.chat_template:
+        return None
+    answer = "TRUSTMODEL-ANSWER"
+    turns = [{"role": "user", "content": "Q"}, {"role": "assistant", "content": answer}]
+    try:
+        text = str(tokenizer.apply_chat_template(turns, tokenize=False))
+    except TemplateError:
+        return None
+    _, found, closing = text.rpartition(answer)
+    ids = tokenizer(closing.strip(), add_special_tokens=False)["input_ids"] if found else []
+    return int(ids[0]) if ids and ids[0] in tokenizer.get_added_vocab().values() else None
+
+
 def render(tokenizer: ChatTokenizer, question: str, sources: Sequence[Source]) -> str:
     """The full prompt text, ending where the model's answer begins."""
     if tokenizer.chat_template:

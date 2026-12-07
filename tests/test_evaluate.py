@@ -10,7 +10,7 @@ from corpus import PRIMARY, QUESTION
 
 from trustmodel.cli import main
 from trustmodel.errors import InputError
-from trustmodel.evaluate import Case, cases, generate, load, metrics, score
+from trustmodel.evaluate import Case, cases, generate, load, metrics, score, stop_ids
 from trustmodel.lora import TrainConfig, _load_model, _save_adapter, base_files, base_revision
 from trustmodel.prompt import NO_ANSWER_EN, NO_ANSWER_KO, Source
 from trustmodel.raft import QAPair, RagExample
@@ -190,6 +190,22 @@ def test_outputs_are_generated_greedily_for_every_case(base_model: Path) -> None
     assert len(outputs) == 2
     assert all(isinstance(output, str) for output in outputs)
     assert generate(model, tokenizer, drawn, max_new_tokens=4) == outputs
+
+
+class Ends:
+    """A tokenizer that ends text with token 9 and has no chat template."""
+
+    chat_template = None
+    eos_token_id: int | None = 9
+
+
+def test_an_answer_ends_with_any_end_token_the_model_has() -> None:
+    assert stop_ids(None, Ends()) == [9]
+    assert stop_ids(9, Ends()) == [9]
+    assert stop_ids([9, 4], Ends()) == [4, 9]
+    silent = Ends()
+    silent.eos_token_id = None
+    assert stop_ids(None, silent) == []
 
 
 def run_cli(capsys: pytest.CaptureFixture[str], *argv: str) -> dict[str, Any]:

@@ -13,7 +13,8 @@ what every stage produced.
 | `prepare.py`           | cuts the page into the preamble and articles 1–130, one document each, named by the URL at which law.go.kr shows it, and builds the gold snapshot |
 | `sources.toml`         | the source registry: this statute, tier `primary`                        |
 | `gold.toml`            | the gold policy, with the reasons it differs from the pipeline's defaults |
-| `questions.jsonl`      | 30 questions, each with its answer, the article's URL and the sentence that holds the answer (`evidence`); tests check that every answer is in its evidence and every evidence in its article |
+| `questions.jsonl`      | 30 held-out questions, each with its answer, the article's URL and the sentence that holds the answer (`evidence`); tests check that every answer is in its evidence and every evidence in its article |
+| `train.jsonl`          | 99 questions to train on, in the same form, one on each of 99 articles that no held-out question is about; tests check that too |
 | `trace.json`           | the output of `trustmodel ask` below                                     |
 
 Statutes are not protected by copyright in Korea (Copyright Act, article 7).
@@ -68,21 +69,35 @@ Over all 30 questions:
 
 So retrieval already does its part. The base model reads the right passage but does not
 answer in the trained format. Half of its outputs miss the answer, with article numbers
-("제12조") or wrong numbers ("1세" for "40세"), and none cites a source. That is what `trustmodel train` is for: RAFT examples teach it
-to answer from the numbered sources, cite them and abstain without them. `trustmodel eval`
-measures that against this baseline. To compare, train on the questions and ask again with
-`--run`:
+("제12조") or wrong numbers ("1세" for "40세"), and none cites a source.
+
+Source URIs in `trace.json` are percent-encoded, as the pipeline stores them. The prompt the
+model reads shows them decoded, like the tree above: the address of article 70 is 22 tokens
+instead of 78.
+
+## Train and compare
+
+That gap is what `trustmodel train` is for: RAFT examples teach a model to answer from the
+numbered sources, cite them and abstain without them. `train.jsonl` holds 99 questions for
+it, each about an article that no question of `questions.jsonl` is about, so the 30 stay
+held out: a model is measured on articles it was never trained to answer from.
 
 ```sh
 uv run trustpipe --lake lake tokens 6bbf519adcf979c9 --eos '<|endoftext|>' \
   --tokenizer "$(uv run hf download Qwen/Qwen2.5-0.5B-Instruct tokenizer.json --quiet)"
 uv run trustmodel --lake lake train 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
-  --output runs/constitution --qa samples/constitution/questions.jsonl
+  --output runs/constitution --qa samples/constitution/train.jsonl
+
+# The run and its base model on the same held-out questions.
+uv run trustmodel --lake lake eval 6bbf519adcf979c9 --run runs/constitution \
+  --qa samples/constitution/questions.jsonl --output eval-tuned.json
+uv run trustmodel --lake lake eval 6bbf519adcf979c9 --base-model Qwen/Qwen2.5-0.5B-Instruct \
+  --qa samples/constitution/questions.jsonl --output eval-base.json
 uv run trustmodel --lake lake ask 6bbf519adcf979c9 --run runs/constitution \
   --questions samples/constitution/questions.jsonl --output trace-tuned.json
 ```
 
-Thirty questions are enough to show the format, not to train a model that generalizes; use
-a GPU and a larger question set for that. Source URIs in `trace.json` are percent-encoded,
-as the pipeline stores them. The prompt the model reads shows them decoded, like the tree
-above: the address of article 70 is 22 tokens instead of 78.
+The default settings (1,000 steps of 16 rows, up to 2,048 tokens each) are sized for a GPU.
+On a CPU, lower `--steps`, `--batch-size` and `--seq-len`. A hundred questions teach the
+format of an answer; they do not make a model know the constitution, and they are not
+enough to judge one by. Use a larger question set for that.

@@ -11,9 +11,11 @@ Fine-tuning and evaluation of models on data from [scalable-trust-pipeline](http
 | `trustmodel train` | fine-tune a base model with LoRA on a gold snapshot                          |
 | `trustmodel eval`  | score answers, citations and abstentions on held-out questions               |
 | `trustmodel ask`   | answer questions through retrieval and a model, keeping every stage's data   |
+| `trustmodel serve` | answer questions over HTTP, with the index and the model kept open           |
 
 [samples/constitution](./samples/constitution) runs all of it on the Korean constitution, with
-the trace of a real run.
+the trace of a real run. [examples](./examples) has five small base models fine-tuned on that
+sample, with what each run recorded and how to apply it, and server code in Python and Node.
 
 ## Training
 
@@ -94,5 +96,41 @@ uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --base-model /
 The directory is accepted when it holds the files the run recorded, compared by SHA-256, so
 an adapter is never applied to other weights.
 
+A run is asked with as many sources as it was trained with (`--sources` of `train`), by
+`eval`, `ask` and `serve` alike; a base model alone is asked with four. `--sources` sets
+another number.
+
 Retrieval loads faiss and training PyTorch. On macOS the two cannot share a process, so the
 index is searched in a separate process, and queries are embedded beforehand in this one.
+
+## Serving
+
+`ask` answers a file and exits. A server keeps the index and the model open and answers one
+question after another, each with the record `ask` writes for it:
+
+```sh
+uv run trustmodel --lake lake serve <snapshot> --run runs/qwen-0.5b --port 8000
+curl -s localhost:8000/answer -d '{"question": "대통령의 임기는 몇 년인가요?"}'
+```
+
+| Request          | Reply                                                                       |
+| ---------------- | --------------------------------------------------------------------------- |
+| `GET /health`    | the snapshot, its index, the model and the settings                         |
+| `POST /answer`   | the passages with source, tier and scores, the output, its citations, whether it abstained, and the seconds each stage took |
+| `POST /retrieve` | the passages and the prompt (chat messages and text), for a client that generates itself, to stream the answer |
+
+What a deployment may need is a flag away:
+
+| Need                                         | How                                                        |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| a server without the lake                    | `--index <directory>`: a copy of the index directory is all it reads |
+| the base model in a directory of the server  | `--run <run> --base-model <directory>`, checked by SHA-256  |
+| generation on vLLM, TGI, llama.cpp or Ollama | `--api-url http://vllm:8000/v1 --api-model <name>`: the prompt is built here and sent as chat messages, and this machine needs no weights, only the run's `tokenizer/` |
+| answers from trusted sources only            | `--min-tier institutional`, or `"min_tier"` in a request    |
+| no answer when nothing relevant is found     | `--min-cosine 0.8`: weaker passages are dropped, and with none left the reply is the no-answer sentence without asking the model |
+| a shared secret                              | `TRUSTMODEL_TOKEN` in the environment: requests need it as a bearer token |
+
+The service is the standard library's HTTP server: no TLS, one generation at a time with a
+local model. Put it behind your own application or gateway. A Python application can skip
+HTTP and call the same code, `trustmodel.serve.Answerer`. [examples/server](./examples/server)
+has both, and a Node gateway.
