@@ -12,7 +12,8 @@
 | `trustmodel serve` | 인덱스와 모델을 열어 둔 채 HTTP로 질문에 답함                     |
 
 [samples/constitution](./samples/constitution)은 이 모든 과정을 대한민국 헌법으로 실행하며, 실제
-실행 기록(trace)을 담고 있습니다.
+실행 기록(trace)을 담고 있습니다. [examples](./examples/README-ko_kr.md)에는 그 샘플로 작은 베이스
+모델 다섯 개를 파인튜닝한 기록과 적용 방법, 그리고 Python과 Node 서버 코드가 있습니다.
 
 ## 학습
 
