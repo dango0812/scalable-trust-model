@@ -49,7 +49,7 @@ uv run trustmodel --lake lake train <snapshot> \
 | --------------------- | --------------------------------------------------------------------- |
 | `adapter/`            | LoRA 어댑터. 베이스 모델 위에 peft, vLLM, TGI로 불러옵니다            |
 | `tokenizer/`          | 베이스 모델의 토크나이저                                              |
-| `train_manifest.json` | 설정, 데이터(스냅샷, 토큰 파일, 인덱스, 질문 파일 SHA-256), 결과, 버전. 마지막에 쓰므로 있으면 끝난 실행입니다 |
+| `train_manifest.json` | 설정, 데이터(스냅샷, 토큰 파일, 인덱스, 질문 파일 SHA-256), 베이스 모델의 커밋과 파일별 SHA-256, 결과, 버전. 마지막에 쓰므로 있으면 끝난 실행입니다 |
 | `train_log.jsonl`     | `--log-every` step마다 loss, 학습률, 토큰 수, 처리량                   |
 | `checkpoints/`        | 최근 체크포인트 두 개                                                 |
 | `run.json`            | 가중치를 결정하는 설정과 데이터                                       |
@@ -57,6 +57,10 @@ uv run trustmodel --lake lake train <snapshot> \
 같은 명령을 다시 실행하면 최근 체크포인트에서 이어서 학습하며, 끊기지 않은 실행과 같은 배치,
 dropout, 학습률을 씁니다(CPU에서는 가중치까지 비트 단위로 같습니다). 설정, 데이터, 베이스 모델이 모두
 같을 때만 이어서 학습합니다.
+
+실행은 처음 시작한 베이스 모델 커밋에 고정됩니다. 공개 모델 저장소에는 README 수정 같은 커밋이
+계속 올라오지만, 이어서 학습할 때도 `eval`과 `ask`도 최신 커밋이 아니라 기록된 커밋을 불러옵니다.
+그래서 기존 실행이 다른 베이스의 실행으로 잘못 취급되지 않습니다.
 
 ## 평가와 추적
 
@@ -72,6 +76,17 @@ uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --questions qu
 답했는지로 채점합니다. `ask`는 서비스할 때처럼 시스템을 실행합니다. 인덱스의 임베딩 모델이 패시지를
 찾고, 언어 모델이 그 패시지로 답합니다. 기록(trace)에는 패시지마다 출처, 신뢰 등급, 점수와, 모델의
 출력, 인용한 출처가 남습니다. 디코딩은 greedy 방식이라 결과를 그대로 재현할 수 있습니다.
+
+`--run`은 그 실행이 학습한 베이스 모델을 기록된 커밋으로 불러옵니다. 베이스 모델을 다른 곳에 두는
+머신(서버의 모델 볼륨, Hugging Face 캐시가 없는 이미지)에서는 그 디렉터리도 함께 지정합니다.
+
+```sh
+uv run trustmodel --lake lake ask <snapshot> --run runs/qwen-0.5b --base-model /models/qwen-0.5b \
+  --questions questions.jsonl --output trace.json
+```
+
+디렉터리에 실행이 기록해 둔 파일이 SHA-256까지 같게 들어 있을 때만 받아들이므로, 어댑터가 다른
+가중치 위에 얹히는 일은 없습니다.
 
 검색은 faiss를, 학습은 PyTorch를 씁니다. macOS에서는 둘이 한 프로세스에 있을 수 없어서, 인덱스
 검색은 별도 프로세스에서 하고 질의 임베딩은 그 전에 이 프로세스에서 미리 합니다.

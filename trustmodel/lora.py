@@ -31,12 +31,17 @@ holds every setting, the base model's revision and the data a run's weights depe
 is only resumed with the same, so an output directory never mixes two trainings. A step
 whose loss is not finite stops the run before its update, leaving the last checkpoint sound.
 
+A run stays on the revision of the base model it started on. The Hugging Face commit is
+recorded when the run starts, and resuming, evaluating and serving load that commit again,
+not the latest: any later commit to the model's repository, a corrected README included,
+would otherwise turn a run's checkpoints and adapter into those of another base.
+
 Every ``log_every`` steps one JSON line goes to ``train_log.jsonl`` (loss, learning rate,
 target tokens, cumulative seconds, tokens per second since the last line); a resumed run
 first drops the lines past its checkpoint. The finished adapter, the tokenizer and
-``train_manifest.json`` (configuration, data and versions) are written to ``output_dir``;
-the manifest is written last, so its presence marks a complete run. The text files of a run
-are UTF-8 with LF line endings on every platform.
+``train_manifest.json`` (configuration, data, versions and the SHA-256 of the base model's
+files) are written to ``output_dir``; the manifest is written last, so its presence marks a
+complete run. The text files of a run are UTF-8 with LF line endings on every platform.
 """
 
 import dataclasses
@@ -45,10 +50,11 @@ import json
 import math
 import shutil
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from trustpipe.gold.tokens import TokenWindows
@@ -130,35 +136,92 @@ class TrainResult:
 Row = tuple[list[int], list[int]]  # (input ids, labels)
 
 
-def base_tokenizer_file(base_model: str) -> Path:
+def hub_commit(revision: str) -> str | None:
+    """The Hugging Face commit a revision names; None for the hash of a local directory."""
+    return None if revision.startswith("sha256:") else revision
+
+
+def at_revision(revision: str | None) -> dict[str, str]:
+    """The ``from_pretrained`` arguments that load a model at a recorded revision."""
+    commit = hub_commit(revision) if revision is not None else None
+    return {} if commit is None else {"revision": commit}
+
+
+def base_tokenizer_file(base_model: str, revision: str | None = None) -> Path:
     """The tokenizer.json of a base model (a local directory or a Hugging Face model id)."""
     from transformers.utils.hub import cached_file
 
-    path = cached_file(base_model, "tokenizer.json", _raise_exceptions_for_missing_entries=False)
+    path = cached_file(
+        base_model,
+        "tokenizer.json",
+        _raise_exceptions_for_missing_entries=False,
+        **at_revision(revision),
+    )
     if path is None:
         raise InputError(f"{base_model} has no tokenizer.json (a fast tokenizer is required)")
     return Path(path)
 
 
-def base_revision(base_model: str) -> str:
+def _config_file(base_model: str, revision: str | None) -> str:
+    """The config.json of a base model at a revision, downloaded where it is not cached."""
+    from transformers.utils.hub import cached_file
+
+    pinned = at_revision(revision)
+    try:
+        path = cached_file(base_model, "config.json", **pinned)
+    except OSError as error:
+        if not pinned:
+            raise
+        # The library's message names neither the model nor the commit that is missing.
+        reason = str(error).splitlines()[0]
+        raise InputError(f"cannot load {base_model} at {pinned['revision']}: {reason}") from error
+    return cast(str, path)
+
+
+def base_revision(base_model: str, revision: str | None = None) -> str:
     """What names the base model's files exactly.
 
-    The Hugging Face commit they were loaded from; for a directory of one's own, the
-    SHA-256 of every file in it (path, size and bytes), so changed weights are a new base.
+    The Hugging Face commit they are loaded from: the one a run recorded (``revision``), or
+    the latest. For a directory of one's own, the SHA-256 of every file in it (path, size
+    and bytes), so changed weights are a new base.
     """
-    from transformers.utils.hub import cached_file, extract_commit_hash
+    from transformers.utils.hub import extract_commit_hash
 
-    commit = extract_commit_hash(cached_file(base_model, "config.json"), None)
+    commit = extract_commit_hash(_config_file(base_model, revision), None)
     if commit:
         return commit
     root = Path(base_model)
     digest = hashlib.sha256()
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         digest.update(f"{path.relative_to(root).as_posix()}\0{path.stat().st_size}\0".encode())
-        with path.open("rb") as file:
-            for block in iter(lambda: file.read(1 << 20), b""):
-                digest.update(block)
+        for block in _blocks(path):
+            digest.update(block)
     return f"sha256:{digest.hexdigest()}"
+
+
+def _blocks(path: Path) -> Iterator[bytes]:
+    with path.open("rb") as file:
+        yield from iter(lambda: file.read(1 << 20), b"")
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    for block in _blocks(path):
+        digest.update(block)
+    return digest.hexdigest()
+
+
+def base_files(base_model: str, revision: str | None = None) -> dict[str, str]:
+    """The SHA-256 of every file at the top of the base model's directory, by name.
+
+    Those are the files a model is loaded from: its configuration, weights and tokenizer.
+    A run records them, so a copy of the base in any other directory (a server's model
+    volume, an image without the Hub cache) can be checked to be the base it was trained on.
+    For a Hugging Face model the directory is the cached snapshot of the commit, which
+    holds what has been downloaded: call this after the model and tokenizer are loaded.
+    """
+    root = Path(_config_file(base_model, revision)).parent
+    return {path.name: file_sha256(path) for path in sorted(root.iterdir()) if path.is_file()}
 
 
 def encode_example(tokenizer: Any, example: RagExample, seq_len: int) -> Row | None:
@@ -221,6 +284,15 @@ def _checkpoints(directory: Path) -> list[tuple[int, Path]]:
     return sorted(found)
 
 
+def _save_adapter(model: Any, directory: Path) -> None:
+    """Write the LoRA weights and their configuration.
+
+    No embedding layer is trained, so none is saved. Left to decide that by itself, PEFT
+    looks the base model up on the Hub at every save, which a training run must not need.
+    """
+    model.save_pretrained(directory, save_embedding_layers=False)
+
+
 def _save_checkpoint(
     model: Any, optimizer: Any, directory: Path, step: int, state: dict[str, Any]
 ) -> None:
@@ -229,7 +301,7 @@ def _save_checkpoint(
     final = directory / f"step-{step:07d}"
     partial = directory / f"{final.name}.partial"
     shutil.rmtree(partial, ignore_errors=True)
-    model.save_pretrained(partial)
+    _save_adapter(model, partial)
     torch.save(optimizer.state_dict(), partial / "optimizer.pt")
     (partial / "trainer.json").write_text(json.dumps({"step": step, **state}), encoding="utf-8")
     partial.rename(final)
@@ -252,13 +324,16 @@ def dtype_for(device: str) -> Any:
     return torch.float32
 
 
-def _load_model(config: TrainConfig, device: str) -> tuple[Any, Any]:
+def _load_model(config: TrainConfig, device: str, revision: str | None = None) -> tuple[Any, Any]:
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(config.base_model)
-    model: Any = AutoModelForCausalLM.from_pretrained(config.base_model, dtype=dtype_for(device))
+    pinned = at_revision(revision)
+    tokenizer = AutoTokenizer.from_pretrained(config.base_model, **pinned)
+    model: Any = AutoModelForCausalLM.from_pretrained(
+        config.base_model, dtype=dtype_for(device), **pinned
+    )
     model.to(device)
     torch.manual_seed(config.seed)
     lora = LoraConfig(
@@ -273,6 +348,21 @@ def _load_model(config: TrainConfig, device: str) -> tuple[Any, Any]:
 
 def _settings(config: TrainConfig) -> dict[str, Any]:
     return {k: str(v) if isinstance(v, Path) else v for k, v in dataclasses.asdict(config).items()}
+
+
+def resumed_revision(config: TrainConfig) -> str | None:
+    """The Hugging Face commit the run in ``output_dir`` started on, when it can be resumed.
+
+    None for a directory without checkpoints, for a run on another base model and for a
+    base that is a local directory, which is named by its files as they are now.
+    """
+    path = config.output_dir / "run.json"
+    if not path.is_file() or not _checkpoints(config.output_dir / "checkpoints"):
+        return None
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    if stored["config"]["base_model"] != config.base_model:
+        return None
+    return hub_commit(stored["base_revision"])
 
 
 def _claim_run(
@@ -350,11 +440,11 @@ def train(
     if windows is not None and windows.length >= config.seq_len:
         raise InputError(f"token windows of {windows.length + 1} tokens exceed seq_len")
     device = config.device or default_device()
-    tokenizer, model = _load_model(config, device)
+    revision = base_revision(config.base_model, resumed_revision(config))
+    tokenizer, model = _load_model(config, device, revision)
     positions = getattr(model.config, "max_position_embeddings", None)
     if positions is not None and config.seq_len > positions:
         raise InputError(f"seq_len {config.seq_len} exceeds the {positions} positions of the model")
-    revision = base_revision(config.base_model)
     pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
     encoded = [encode_example(tokenizer, e, config.seq_len) for e in examples or []]
     answers = [row for row in encoded if row is not None]
@@ -422,7 +512,7 @@ def train(
             if done % config.checkpoint_every == 0 or done == config.steps:
                 state = {"tokens": tokens, "loss": loss_value, "seconds": seconds}
                 _save_checkpoint(model, optimizer, checkpoints, done, state)
-    model.save_pretrained(config.output_dir / "adapter")
+    _save_adapter(model, config.output_dir / "adapter")
     tokenizer.save_pretrained(config.output_dir / "tokenizer")
     result = TrainResult(
         output_dir=config.output_dir,
@@ -445,6 +535,7 @@ def _write_manifest(
         "format": MANIFEST_FORMAT,
         "base_model": config.base_model,
         "base_revision": revision,
+        "base_files": base_files(config.base_model, revision),
         "config": _settings(config),
         "data": {
             **data,
