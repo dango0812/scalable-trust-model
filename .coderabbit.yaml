@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews every pull request. CI already runs ruff, mypy --strict and the tests at
+# 100% coverage, so the review is pointed at what those cannot catch.
+language: ko-KR
+
+reviews:
+  profile: chill
+  # The description stays as the author wrote it; the summary goes in the walkthrough comment.
+  high_level_summary_in_walkthrough: true
+  poem: false
+  in_progress_fortune: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!uv.lock"
+  pre_merge_checks:
+    # The conventions job in pull-request.yml already checks the title.
+    title:
+      mode: "off"
+  tools:
+    # Grammar suggestions on English prose are noise here; markdownlint still runs.
+    languagetool:
+      enabled: false
+  path_instructions:
+    - path: "**/*.py"
+      instructions: |
+        Python 3.12+. CI runs ruff (lint and format) and mypy --strict and fails below 100%
+        line and branch coverage, so do not comment on style, formatting, import order or
+        annotations those tools enforce. Look for wrong behaviour and unhandled edge cases,
+        and for anything that could make the same input produce different bytes on Linux and
+        Windows or between runs: line endings, text encodings, path separators, iteration
+        order, hashing, time zones and random seeds.
+    - path: "trustmodel/**"
+      instructions: |
+        The pipeline owns the lake formats (gold snapshots, token files, retrieval indexes), so
+        they are read with scalable-trust-pipeline's own readers, never a copy; the pipeline is
+        pinned to a commit in pyproject.toml. Check that a run stays reproducible: run.json
+        holds every setting, the base model's revision and the data the weights depend on,
+        resuming, evaluating and serving load that same revision, and run files, reports and
+        traces are written with the same bytes on every platform.
+    - path: "tests/**"
+      instructions: |
+        pytest with Hypothesis. Check that each test would fail if the behaviour it names
+        broke, that property-based tests state a real property instead of restating the
+        implementation, and that no test depends on the network, the clock, the machine or
+        the order tests run in.
+    - path: ".github/workflows/**"
+      instructions: |
+        Third-party actions are pinned to a full commit SHA with the tag in a trailing comment,
+        which Dependabot updates. Event fields such as titles, branch names and comment bodies
+        reach shell steps through env, never through inline expressions in run. Permissions
+        stay least-privilege per job, and checkout uses persist-credentials: false.
+    - path: "**/*.sh"
+      instructions: |
+        POSIX sh that must run on Linux, macOS and Git for Windows. The git hooks and CI apply
+        the same rules, so a change on one side needs the matching change on the other.
+    - path: ".githooks/**"
+      instructions: |
+        POSIX sh that must run on Linux, macOS and Git for Windows. The git hooks and CI apply
+        the same rules, so a change on one side needs the matching change on the other.
+
+chat:
+  art: false
